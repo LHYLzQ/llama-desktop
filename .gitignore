@@ -1,0 +1,23 @@
+# 构建产物（源码仓库不提交）
+dist/LlamaDesktop/
+dist/*.zip
+dist/installer/
+
+# 客户端构建中间文件
+client/LlamaDesktop/bin/
+client/LlamaDesktop/obj/
+client/LlamaDesktop/pylib/
+client/LlamaDesktop/*.bak.html
+
+# 第三方 / 大文件
+llama.cpp-b13370/
+ui-custom-preview/
+*.gguf
+runtime/
+models/
+
+# 工具与临时目录
+.workbuddy/
+.llama_pack_tools/
+*.miora
+*.log
