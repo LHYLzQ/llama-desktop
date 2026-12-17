@@ -1,0 +1,50 @@
+; Llama 桌面客户端 Inno Setup 安装脚本（Inno Setup 6 / 7）
+; 轻量版：不内置 CUDA/CPU 运行时，需用户在「设置 → 服务与网络 → 运行时目录」指定 llama.cpp 运行时
+; 用法：ISCC.exe installer-lite.iss
+; 输出：dist\installer\LlamaDesktop-Setup-2.1.0.exe（沿用默认发布名）
+
+#define MyAppName "Llama 桌面客户端"
+#define MyAppVersion "2.1.0"
+#define MyAppPublisher "Llama Desktop"
+#define MyAppExeName "LlamaDesktop.exe"
+
+[Setup]
+AppId={{8F3C2A6E-5B74-4C1D-9A63-D3B1E0F4C712}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\LlamaDesktop
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+; 按用户安装，无需管理员权限；{autopf} 在此模式下指向当前用户程序目录
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.17763
+OutputDir=dist\installer
+OutputBaseFilename=LlamaDesktop-Setup-2.1.0
+SetupIconFile=client\LlamaDesktop\app.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
+UninstallDisplayName={#MyAppName}
+Compression=lzma2/fast
+SolidCompression=no
+WizardStyle=modern
+CloseApplications=yes
+
+[Languages]
+Name: "chinesesimp"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "快捷方式"
+
+[Files]
+Source: "dist\LlamaDesktop-lite\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\{#MyAppName}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autoprograms}\{#MyAppName}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent

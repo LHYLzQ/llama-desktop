@@ -1,6 +1,7 @@
-; Llama 桌面客户端 Inno Setup 安装脚本（Inno Setup 6 / 7）
+; Llama 桌面客户端（含运行时版本）Inno Setup 安装脚本（Inno Setup 6 / 7）
+; 内置 llama.cpp b13171 运行时（CUDA 12 + CPU 后端），安装即用
 ; 用法：ISCC.exe installer.iss
-; 输出：dist\installer\LlamaDesktop-Setup-2.1.0.exe
+; 输出：dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe
 
 #define MyAppName "Llama 桌面客户端"
 #define MyAppNameEn "Llama Desktop"
@@ -12,7 +13,7 @@
 AppId={{8F3C2A6E-5B74-4C1D-9A63-D3B1E0F4C712}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}（含运行时）
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\LlamaDesktop
 DefaultGroupName={#MyAppName}
@@ -23,7 +24,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir=dist\installer
-OutputBaseFilename=LlamaDesktop-Setup-{#MyAppVersion}
+OutputBaseFilename=LlamaDesktop-Setup-{#MyAppVersion}-with-runtime
 SetupIconFile=client\LlamaDesktop\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
