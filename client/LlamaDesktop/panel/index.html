@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Llama Desktop</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" id="favicon">
+<style>
+  :root{
+    --bg:#f4f4f5; --surface:#ffffff; --surface2:#efeff1; --muted-bg:#e8e8ea; --tab-active:#ffffff;
+    --line:#e0e0e3; --line-soft:#ececef; --text:#17171a; --sub:#6b6b73; --faint:#9a9aa1;
+    --accent:#17171a; --on-accent:#fafafa; --hover:#f2f2f4; --selected:#ececee; --field:#ffffff;
+    --danger:#c0392b; --ok:#1e8e63; --warn:#b45309; --track:#e6e6e9; --code-bg:#f0f0f2;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101012; --surface:#19191c; --surface2:#151517; --muted-bg:#252529; --tab-active:#26262a;
+      --line:#2e2e33; --line-soft:#232327; --text:#f2f2f4; --sub:#a6a6ae; --faint:#73737b;
+      --accent:#f2f2f3; --on-accent:#151517; --hover:#202024; --selected:#27272b; --field:#232327;
+      --danger:#f27a7a; --ok:#3dd69a; --warn:#f5b94c; --track:#2a2a2e; --code-bg:#141416;
+      color-scheme: dark;
+    }
+  }
+  html[data-theme="light"]{
+    --bg:#f4f4f5; --surface:#ffffff; --surface2:#efeff1; --muted-bg:#e8e8ea; --tab-active:#ffffff;
+    --line:#e0e0e3; --line-soft:#ececef; --text:#17171a; --sub:#6b6b73; --faint:#9a9aa1;
+    --accent:#17171a; --on-accent:#fafafa; --hover:#f2f2f4; --selected:#ececee; --field:#ffffff;
+    --danger:#c0392b; --ok:#1e8e63; --warn:#b45309; --track:#e6e6e9; --code-bg:#f0f0f2;
+    color-scheme: light;
+  }
+  html[data-theme="dark"]{
+    --bg:#101012; --surface:#19191c; --surface2:#151517; --muted-bg:#252529; --tab-active:#26262a;
+    --line:#2e2e33; --line-soft:#232327; --text:#f2f2f4; --sub:#a6a6ae; --faint:#73737b;
+    --accent:#f2f2f3; --on-accent:#151517; --hover:#202024; --selected:#27272b; --field:#232327;
+    --danger:#f27a7a; --ok:#3dd69a; --warn:#f5b94c; --track:#2a2a2e; --code-bg:#141416;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html{font-size:14px}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans",sans-serif;
+    font-size:1rem; line-height:1.5; text-rendering:auto; -webkit-font-smoothing:auto; overflow:hidden;
+  }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--sub)}
+  .tab-page{display:none;height:100vh;overflow-y:auto;padding:1.6rem 2rem 2.6rem}
+  .tab-page.active{display:block}
+  .wrap{max-width:1020px;margin:0 auto}
+  .wrap-wide{max-width:1220px;margin:0 auto}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+  .page-title{font-size:1.32rem;font-weight:700;letter-spacing:0;line-height:1.35}
+  .page-sub{color:var(--sub);font-size:.88rem;margin-top:.3rem;line-height:1.55}
+  .toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;height:2.35rem;padding:0 .95rem;border-radius:.6rem;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font-size:.9rem;font-family:inherit;
+    white-space:nowrap;transition:background .12s,border-color .12s,opacity .12s;outline:none;line-height:1}
+  .btn:hover{background:var(--hover)}
+  .btn:active{transform:translateY(.5px)}
+  .btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+  .btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent);font-weight:600}
+  .btn.primary:hover{opacity:.88;background:var(--accent)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+  .btn.ghost:hover{background:var(--hover);color:var(--text)}
+  .btn.danger{color:var(--danger);border-color:var(--line)}
+  .btn.danger:hover{background:color-mix(in oklab,var(--danger) 10%,transparent)}
+  .btn.sm{height:2rem;padding:0 .7rem;font-size:.86rem;border-radius:.5rem}
+  .btn.xs{height:1.7rem;padding:0 .55rem;font-size:.82rem;border-radius:.45rem}
+  .btn[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+  .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:.9rem;padding:1.1rem 1.25rem;margin-bottom:.85rem}
+  .card h3{font-size:1rem;font-weight:600;margin:0 0 .2rem;color:var(--text)}
+  .card .desc{color:var(--sub);font-size:.86rem;margin-bottom:.6rem;line-height:1.55}
+  .row{display:flex;align-items:flex-start;gap:1.2rem;padding:.8rem 0;border-top:1px solid var(--line-soft)}
+  .row:first-of-type{border-top:none}
+  .row .label{width:15.5rem;flex:none;padding-top:.15rem}
+  .row .label b{display:block;font-weight:600;font-size:.92rem;color:var(--text)}
+  .row .label span{display:block;color:var(--sub);font-size:.84rem;margin-top:.22rem;line-height:1.55}
+  .row .ctl{flex:1;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-height:2.3rem;min-width:0}
+  input[type=text],input[type=number],input[type=password],select{
+    background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:.55rem;height:2.25rem;padding:0 .7rem;
+    font-size:.92rem;font-family:inherit;outline:none;transition:border-color .12s,box-shadow .12s}
+  input:focus,select:focus{border-color:var(--sub);box-shadow:0 0 0 3px color-mix(in oklab,var(--text) 10%,transparent)}
+  input::placeholder{color:var(--faint)}
+  select{padding-right:.4rem}
+  select option{background:var(--surface);color:var(--text)}
+  input.num{width:6.2rem}
+  input.wide{width:100%;max-width:32rem}
+  input.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+  .hint{color:var(--sub);font-size:.82rem;line-height:1.5}
+  .segmented{display:inline-flex;background:var(--surface2);border:1px solid var(--line-soft);border-radius:.6rem;padding:2px;gap:2px}
+  .segmented button{height:1.9rem;padding:0 .8rem;border:none;background:transparent;color:var(--sub);border-radius:.45rem;cursor:pointer;font-size:.86rem;font-family:inherit}
+  .segmented button:hover{color:var(--text)}
+  .segmented button.on{background:var(--tab-active);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .switch{width:2.35rem;height:1.35rem;border-radius:1rem;background:var(--track);position:relative;cursor:pointer;border:none;padding:0;flex:none;transition:background .15s;outline:none;vertical-align:middle}
+  .switch::after{content:"";position:absolute;width:1rem;height:1rem;border-radius:50%;background:var(--surface);top:.175rem;left:.175rem;transition:all .15s;box-shadow:0 .5px 1.5px rgba(0,0,0,.25)}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{left:1.175rem;background:var(--on-accent)}
+  .switch:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+  .chips{display:inline-flex;gap:.35rem;flex-wrap:wrap}
+  .chip{height:1.8rem;padding:0 .65rem;border-radius:.45rem;border:1px solid var(--line);background:var(--surface);color:var(--sub);font-size:.82rem;cursor:pointer;font-family:inherit}
+  .chip:hover{border-color:var(--sub);color:var(--text)}
+  .badge{display:inline-flex;align-items:center;height:1.35rem;padding:0 .45rem;border-radius:.35rem;font-size:.74rem;font-weight:600;
+    background:var(--surface2);color:var(--sub);border:1px solid var(--line-soft);white-space:nowrap;letter-spacing:0}
+  .badge.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+  .badge.ok{color:var(--ok)}
+  .badge.warn{color:var(--warn)}
+  .badge.err{color:var(--danger)}
+  .badge.solid{background:var(--accent);color:var(--on-accent);border-color:transparent}
+  .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
+  .dot.gray{background:var(--faint)}
+  .dot.warn{background:var(--warn)}
+  .dot.err{background:var(--danger)}
+  .dot.dirty{background:var(--warn)}
+  .dot.ok{background:var(--ok)}
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .9rem;border-radius:.7rem;
+    background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:.88rem;margin-bottom:.8rem;line-height:1.5}
+  .banner.warn{border-color:color-mix(in oklab,var(--warn) 45%,var(--line))}
+  .banner.err{border-color:color-mix(in oklab,var(--danger) 45%,var(--line));color:var(--danger)}
+  .banner.ok{border-color:color-mix(in oklab,var(--ok) 45%,var(--line))}
+  .models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(26rem,1fr));gap:.9rem}
+  .model-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:.9rem;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .15s}
+  .model-card:hover{border-color:var(--line)}
+  .model-card.active{border-color:var(--text)}
+  .model-top{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+  .model-name{font-size:.98rem;font-weight:600;color:var(--text);word-break:break-all;line-height:1.4}
+  .model-meta{display:flex;gap:.7rem;color:var(--sub);font-size:.84rem;flex-wrap:wrap;align-items:center}
+  .model-meta .sep{color:var(--faint)}
+  .model-path{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .model-actions{display:flex;gap:.45rem;margin-top:.25rem;align-items:center;flex-wrap:wrap}
+  .dirbar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.9rem;font-size:.86rem;color:var(--sub)}
+  .dir-chip{display:inline-flex;align-items:center;gap:.3rem;height:1.9rem;padding:0 .25rem 0 .6rem;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:.5rem;color:var(--text);font-family:ui-monospace,Consolas,monospace;font-size:.8rem;max-width:100%}
+  .dir-chip .p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:26rem}
+  .dir-chip.missing{color:var(--faint);border-style:dashed}
+  .dir-chip .x{width:1.35rem;height:1.35rem;border:none;background:transparent;color:var(--faint);cursor:pointer;border-radius:.35rem;font-size:.9rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .dir-chip .x:hover{background:var(--muted-bg);color:var(--text)}
+  .empty{border:1.5px dashed var(--line);border-radius:.9rem;padding:2.8rem 1.5rem;text-align:center;color:var(--sub);background:var(--surface)}
+  .empty .t{font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+  .empty .s{font-size:.88rem;line-height:1.75;margin-bottom:1.1rem}
+  .empty .b{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+  .search{width:15rem}
+  .savebar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .75rem .55rem .95rem;
+    margin-bottom:.75rem;background:color-mix(in oklab,var(--bg) 86%,transparent);border:1px solid var(--line-soft);border-radius:.75rem;backdrop-filter:blur(8px);flex-wrap:wrap}
+  .savebar .left{display:flex;align-items:center;gap:.45rem;font-size:.86rem;color:var(--sub)}
+  .savebar .left.dirty{color:var(--warn)}
+  .tabs{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--line-soft);border-radius:.75rem;padding:3px;margin-bottom:.85rem;flex-wrap:wrap}
+  .tab-btn{flex:1;min-width:5.5rem;height:2.15rem;border:none;background:transparent;color:var(--sub);border-radius:.55rem;font-size:.88rem;font-family:inherit;cursor:pointer;white-space:nowrap;padding:0 .5rem}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{background:var(--tab-active);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .group{background:var(--surface);border:1px solid var(--line-soft);border-radius:.9rem;margin-bottom:.7rem;overflow:hidden}
+  .group-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;padding:.8rem 1.1rem;background:transparent;border:none;color:var(--text);cursor:pointer;font-family:inherit;text-align:left}
+  .group-head:hover{background:var(--hover)}
+  .group-head .gt{font-size:.96rem;font-weight:600;display:block}
+  .group-head .gd{font-size:.83rem;color:var(--sub);margin-top:.18rem;line-height:1.5;display:block;font-weight:400}
+  .chev{color:var(--sub);flex:none;transition:transform .15s;width:1.05rem;height:1.05rem}
+  .group.collapsed .chev{transform:rotate(-90deg)}
+  .group-body{padding:0 1.1rem .35rem;border-top:1px solid var(--line-soft)}
+  .group.collapsed .group-body{display:none}
+  .preview{background:var(--code-bg);border:1px solid var(--line-soft);border-radius:.6rem;padding:.7rem .85rem;font-family:ui-monospace,Consolas,"Courier New",monospace;
+    font-size:.82rem;color:var(--sub);white-space:pre-wrap;word-break:break-all;line-height:1.65;max-height:8.5rem;overflow:auto}
+  .preview .err{color:var(--danger)}
+  .sampling-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.75rem 1.1rem;padding:.35rem 0 .4rem}
+  .sampling-grid .sf{display:flex;flex-direction:column;gap:.28rem;min-width:0}
+  .sampling-grid .sf b{font-size:.9rem;font-weight:600}
+  .sampling-grid .sf input{width:100%}
+  .checks{display:flex;flex-direction:column}
+  .check{display:flex;gap:.65rem;padding:.55rem 0;border-top:1px solid var(--line-soft);align-items:flex-start}
+  .check:first-child{border-top:none}
+  .st{width:1.25rem;height:1.25rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex:none;margin-top:.1rem;border:1px solid var(--line)}
+  .st.ok{color:var(--ok);border-color:color-mix(in oklab,var(--ok) 40%,var(--line))}
+  .st.warn{color:var(--warn);border-color:color-mix(in oklab,var(--warn) 40%,var(--line))}
+  .st.error{color:var(--danger);border-color:color-mix(in oklab,var(--danger) 40%,var(--line))}
+  .check .ct{font-weight:600;font-size:.9rem}
+  .check .cd{color:var(--sub);font-size:.85rem;margin-top:.1rem;word-break:break-all;line-height:1.55}
+  .kv{display:flex;justify-content:space-between;gap:.8rem;padding:.32rem 0;font-size:.88rem}
+  .kv .k{color:var(--sub);flex:none}
+  .kv .v{color:var(--text);text-align:right;word-break:break-all;line-height:1.5}
+  .kv .v.mono,.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.86rem}
+  .bar{height:.32rem;background:var(--track);border-radius:1rem;overflow:hidden;margin:.25rem 0 .15rem}
+  .bar i{display:block;height:100%;background:var(--text);border-radius:1rem;opacity:.75}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(23rem,1fr));gap:.85rem;align-items:start}
+  .grid2 .card{margin-bottom:0}
+  .pathline{display:flex;align-items:center;gap:.45rem;justify-content:flex-end;min-width:0}
+  .pathline .p{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--sub);word-break:break-all;text-align:right}
+  .logs-layout{display:flex;gap:.85rem;height:calc(100vh - 8rem);min-height:22rem}
+  .log-list{width:19rem;flex:none;background:var(--surface);border:1px solid var(--line-soft);border-radius:.9rem;display:flex;flex-direction:column;overflow:hidden}
+  .log-list .head{padding:.55rem .7rem .55rem .9rem;border-bottom:1px solid var(--line-soft);display:flex;gap:.4rem;align-items:center;justify-content:space-between;color:var(--text);font-size:.88rem;font-weight:600}
+  .log-items{overflow-y:auto;flex:1;padding:.35rem}
+  .log-item{padding:.5rem .6rem;border-radius:.55rem;cursor:pointer;border:1px solid transparent;margin-bottom:2px}
+  .log-item:hover{background:var(--hover)}
+  .log-item.sel{background:var(--selected);border-color:var(--line)}
+  .log-item .n{font-family:ui-monospace,Consolas,monospace;font-size:.83rem;color:var(--text);display:flex;align-items:center;gap:.4rem;word-break:break-all}
+  .log-item .m{font-size:.78rem;color:var(--sub);margin-top:.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .log-view{flex:1;background:var(--code-bg);border:1px solid var(--line-soft);border-radius:.9rem;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .log-view .head{padding:.5rem .75rem;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:.55rem;background:var(--surface);flex-wrap:wrap}
+  .log-view .name{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--text);margin-right:auto;display:flex;align-items:center;gap:.4rem;min-width:0}
+  .log-pre{flex:1;overflow:auto;margin:0;padding:.8rem .9rem;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.82rem;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-all}
+  #toasts{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);display:flex;flex-direction:column;gap:.4rem;align-items:center;z-index:100;pointer-events:none}
+  .toast{padding:.55rem .9rem;border-radius:.6rem;background:var(--accent);color:var(--on-accent);font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:pop .18s ease;max-width:32rem;line-height:1.5}
+  .toast.error{background:var(--danger);color:#fff}
+  .toast.warn{background:var(--warn);color:#fff}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;z-index:200}
+  .modal.hidden{display:none}
+  .modal-box{width:25rem;max-width:86vw;background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:1.15rem 1.25rem;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+  .modal-box .mtext{font-size:.92rem;line-height:1.65;color:var(--text);white-space:pre-wrap;margin-bottom:1rem}
+  .modal-box .mact{display:flex;justify-content:flex-end;gap:.5rem}
+  .muted{color:var(--sub)} .small{font-size:.84rem} .nowrap{white-space:nowrap}
+  .spin{width:.85rem;height:.85rem;border:2px solid var(--line);border-top-color:var(--text);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  input[type=checkbox]{accent-color:var(--text)}
+</style>
+</head>
+<body>
+  <section class="tab-page" id="tab-models"></section>
+  <section class="tab-page" id="tab-settings"></section>
+  <section class="tab-page" id="tab-env"></section>
+  <section class="tab-page" id="tab-logs"></section>
+  <div id="toasts"></div>
+  <div class="modal hidden" id="modal"><div class="modal-box"><div class="mtext" id="mtext"></div><div class="mact"><button class="btn" id="mcancel"></button><button class="btn primary" id="mok"></button></div></div></div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  //  i18n
+  // ============================================================
+  var DICT = {
+    zh: {
+      'btn.refresh':'刷新','btn.copy':'复制','btn.cancel':'取消','btn.ok':'确定','btn.save':'保存设置','btn.defaults':'恢复默认','btn.open':'打开',
+      'common.running':'运行中','common.loading':'加载中…','common.lastUsed':'上次使用','common.current':'当前','common.openFolder':'打开所在文件夹',
+      'common.notExist':'不存在','common.expandAll':'全部展开','common.collapseAll':'全部收起',
+      'models.title':'模型库',
+      'models.subtitle':'已找到 {0} 个模型 · 共 {1} · 支持自动识别量化类型与同目录视觉投影（mmproj）',
+      'models.search':'搜索模型名称、量化或路径…',
+      'models.refresh':'刷新列表','models.addFolder':'添加模型文件夹','models.addDir':'+ 添加目录',
+      'models.dirLabel':'模型目录',
+      'models.empty.t':'还没有找到模型',
+      'models.empty.s':'把 .gguf 模型文件（或整个模型文件夹）放进 models 目录，<br>或「添加模型文件夹」指向已有模型目录（例如 D:\\models）。<br>支持子文件夹扫描，自动忽略 mmproj-*.gguf 与小于 50MB 的文件。',
+      'models.empty.open':'打开 models 文件夹','models.empty.refresh':'刷新',
+      'models.nomatch.t':'没有匹配「{0}」的模型','models.nomatch.s':'换个关键词试试，或清空搜索框。',
+      'models.vision':'视觉 · mmproj','models.quant':'量化 {0}','models.modified':'修改于 {0}',
+      'models.loadChat':'加载并对话','models.viewChat':'在对话中查看','models.viewProgress':'查看进度','models.reload':'重新加载',
+      'models.stop':'停止服务','models.loading':'正在加载…',
+      'models.remove.t':'移除目录','models.remove.msg':'从模型库中移除目录？\n{0}\n\n不会删除磁盘上的任何文件。','models.remove.ok':'移除',
+
+      'set.save':'保存设置','set.defaults':'恢复默认','set.dirty':'有未保存的修改','set.saved':'所有更改已保存',
+      'set.savedRestart':'设置已保存 · 部分更改需要重启服务后生效',
+      'set.restartBanner':'部分设置在重启模型服务后生效（当前运行中的服务仍使用旧参数）。','set.restartNow':'立即重启服务',
+      'set.toastSaved':'设置已保存','set.toastSavedRestart':'设置已保存，重启服务后生效','set.toastReset':'已恢复默认设置',
+      'set.reset.msg':'确定要恢复默认设置吗？\n模型目录、上次使用的模型、界面语言与字号会保留。','set.reset.ok':'恢复默认',
+      'set.previewTitle':'启动命令预览','set.previewDesc':'当前设置下实际传给 llama-server 的参数（会随修改实时更新）。',
+      'set.previewBusy':'正在生成…','set.previewErr':'参数不完整：{0}',
+      'set.tab.model':'模型与推理','set.tab.sampling':'采样参数','set.tab.perf':'性能与显存','set.tab.server':'服务与网络','set.tab.client':'客户端',
+
+      'g.ctx':'上下文与显存卸载','g.ctxDesc':'上下文长度与卸载到显卡的层数，直接影响显存占用与速度。',
+      'g.attn':'注意力与思考','g.attnDesc':'Flash Attention 与思考/推理模式。',
+      'g.tpl':'模板与缓存','g.tplDesc':'对话模板引擎、视觉投影与提示词缓存。',
+      'g.samp1':'基础采样','g.samp1Desc':'温度、Top-P、Top-K 与 Min-P。',
+      'g.samp2':'惩罚与长度','g.samp2Desc':'重复/存在/频率惩罚、随机种子与最大生成长度。',
+      'g.threads':'线程与批处理','g.threadsDesc':'生成与提示词处理使用的线程数和批大小。',
+      'g.kv':'KV 缓存与加载','g.kvDesc':'KV 缓存精度、卸载、模型加载模式与显存自动适配。',
+      'g.net':'端口与访问','g.netDesc':'服务端口、局域网访问与 API 鉴权。',
+      'g.adv':'日志与高级','g.advDesc':'日志等级与额外启动参数。',
+      'g.appearance':'界面','g.appearanceDesc':'界面语言与字号。',
+      'g.startup':'启动与托盘','g.startupDesc':'控制客户端启动和关闭时的行为。',
+      'g.dirs':'模型目录与退出','g.dirsDesc':'模型目录在「模型」页面管理。',
+
+      'r.ctx':'上下文长度','h.ctx':'提示词 + 回复的最大 token 数。越大越占显存/内存（KV 缓存随之增长）。',
+      'r.gpu':'GPU 层数','h.gpu':'99 表示把全部层卸载到显卡；数值越小越省显存、速度越慢；0 = 纯 CPU。',
+      'h.gpuNo':'未检测到 NVIDIA 显卡/驱动，启动时会自动以 CPU 模式运行。',
+      'chip.all':'全部 (99)','chip.cpu':'纯 CPU (0)','badge.noGpu':'无 GPU 驱动',
+      'r.parallel':'并行槽位','h.parallel':'同时处理的请求数（--parallel）。个人对话保持 1 即可，增大可并发但会成倍占用 KV 缓存。',
+      'r.fa':'Flash Attention','h.fa':'加速注意力计算的优化开关。-fa on 通常更快；老显卡若不支持可改为 auto / off。',
+      'r.reasoning':'思考模式','h.reasoning':'控制思考/推理模型是否输出思考过程（--reasoning）。auto 由对话模板自动决定。',
+      'r.budget':'思考预算','h.budget':'限制思考过程的 token 数：-1 不限制，0 立即结束思考，N 为上限（--reasoning-budget）。',
+      'opt.on':'开启','opt.auto':'自动','opt.off':'关闭',
+      't.jinja':'使用 Jinja 聊天模板','t.autoMmproj':'自动加载同目录视觉投影 (mmproj)','t.promptCache':'启用提示词缓存',
+      's.temp':'温度 (temperature)','s.temp.h':'默认 0.80；越高越随机',
+      's.topP':'Top-P','s.topP.h':'默认 0.95；1.0 = 关闭',
+      's.topK':'Top-K','s.topK.h':'默认 40；0 = 关闭',
+      's.minP':'Min-P','s.minP.h':'默认 0.05；0 = 关闭',
+      's.repPen':'重复惩罚','s.repPen.h':'默认 1.00；1.0 = 关闭',
+      's.repLastN':'重复惩罚窗口','s.repLastN.h':'默认 64；0 = 关闭',
+      's.presPen':'存在惩罚','s.presPen.h':'默认 0.00',
+      's.freqPen':'频率惩罚','s.freqPen.h':'默认 0.00',
+      's.seed':'随机种子 (seed)','s.seed.h':'默认 -1 = 每次随机',
+      's.nPredict':'最大生成长度','s.nPredict.h':'默认 -1 = 不限',
+      'r.threads':'线程数','h.threads':'生成阶段使用的 CPU 线程数，0 = 自动{0}。','h.threadsCores':'（本机逻辑核心 {0}）',
+      'r.threadsBatch':'批处理线程数','h.threadsBatch':'提示词处理阶段使用的线程数，0 = 与线程数相同。',
+      'r.batch':'批大小','h.batch':'逻辑批大小 -b（默认 2048）与物理批大小 -ub（默认 512）。通常无需修改。',
+      'lbl.logical':'逻辑','lbl.physical':'物理',
+      'r.kvType':'KV 缓存类型','h.kvType':'K / V 缓存的数据类型（-ctk / -ctv）。改为 q8_0 可节省约一半 KV 显存，质量损失很小。',
+      'r.loadMode':'模型加载模式','h.loadMode':'auto 由运行时决定；mlock 可防止模型被换出但需要足够内存；mmap 加载快。',
+      'lm.auto':'auto（自动）','lm.mmap':'mmap（内存映射）','lm.none':'none（常规读取）','lm.mlock':'mlock（锁定内存）','lm.mmapmlock':'mmap+mlock','lm.dio':'dio（直接 IO）',
+      'r.vram':'显存与 KV 卸载','h.vram':'保持默认即可。关闭「自动适配显存」后 -ngl / -c 将严格按填写值生效。',
+      't.kvOffload':'KV 缓存卸载到显存','t.fit':'自动适配显存 (--fit)',
+      'r.port':'端口','h.port':'llama-server 监听端口（默认 8080）。被占用时会自动顺延到下一个空闲端口。',
+      'r.lan':'局域网访问','h.lan':'开启后服务监听 0.0.0.0，同一局域网内的设备可访问你的模型。仅在可信网络使用，建议同时设置 API Key。',
+      't.allowLan':'允许局域网访问 (--host 0.0.0.0)','badge.lan':'已开放局域网',
+      'r.apiKey':'API Key','h.apiKey':'可选：设置后 HTTP 接口需要 Bearer 鉴权。注意：设置密钥后内置网页界面可能需要重新鉴权，仅建议共享时启用。',
+      'apiKey.ph':'留空表示不启用鉴权',
+      'r.verbosity':'日志详细度','h.verbosity':'llama-server 日志等级（-lv）。排查问题时可选「信息」或更详细。',
+      'v.0':'0 · 精简','v.1':'1 · 仅错误','v.2':'2 · 警告','v.3':'3 · 信息（默认）','v.4':'4 · 跟踪','v.5':'5 · 调试',
+      'r.extraArgs':'额外启动参数','h.extraArgs':'直接追加到 llama-server 命令行末尾（高级）。示例：--no-warmup --cache-reuse 256',
+      'extraArgs.ph':'例如：--no-warmup --cache-reuse 256',
+      'r.language':'界面语言','h.language':'客户端界面与提示信息的显示语言（聊天界面的语言在对话页的设置里单独切换）。',
+      'lang.zh':'简体中文','lang.en':'English',
+      'r.fontSize':'界面字号','h.fontSize':'调整客户端界面文字大小，立即预览，保存后应用到整个客户端。',
+      'fs.0':'小','fs.1':'标准','fs.2':'大','fs.3':'特大',
+      'r.startup':'启动与托盘','h.startup':'控制客户端启动和关闭时的行为。',
+      't.autoStart':'启动时自动加载上次模型','t.closeToTray':'关闭窗口时最小化到托盘','t.launchAtLogin':'开机自动启动',
+      'r.dirs':'模型目录','h.dirs':'模型目录的添加与移除在「模型」页面管理。',
+      'btn.goModels':'前往模型库','btn.quit':'退出程序','btn.browse':'浏览…',
+      'r.runtime':'运行时目录','h.runtime':'留空使用内置运行时；轻量版需要指定包含 llama-server.exe 的文件夹（llama.cpp 的 bin 目录或解压目录）。',
+      'runtimeDir.ph':'留空 = 使用内置 runtime',
+      'runtime.invalidToast':'该文件夹中未找到 llama-server.exe，请选择 llama.cpp 的 bin 目录或解压目录',
+      'quit.msg':'确定要退出 Llama 桌面客户端吗？\n正在运行的模型服务会被停止。','quit.ok':'退出程序',
+      'models.runtimeMissing':'未找到 llama.cpp 运行时：轻量版需要先指定 llama-server.exe 所在文件夹才能加载模型。',
+      'models.runtimeMissingBtn':'去设置运行时',
+
+      'env.title':'环境自检','env.subtitle':'自动检测客户端、llama.cpp 运行时、显卡驱动、系统组件与目录状态，所有结果实时来自本机。',
+      'env.recheck':'重新检测','env.copyDiag':'复制诊断信息','env.openLogs':'打开日志目录',
+      'env.checking':'正在检测环境… 首次检测需要调用运行时查询版本与设备，约 1~3 秒。',
+      'env.health':'健康检查','env.healthAll':'所有关键检查均已通过，可以正常加载模型。','env.healthSome':'存在需要注意的项目，下面给出了具体说明。',
+      'env.client':'客户端','env.version':'版本','env.appDir':'程序目录',
+      'env.runtime':'llama.cpp 运行时','env.compiler':'编译器','env.keyFiles':'关键文件','env.rtDir':'运行时目录','env.ui':'定制 UI','env.uiDir':'UI 目录',
+      'env.source':'运行时来源','env.srcBundled':'内置运行时','env.srcCustom':'自定义运行时','env.srcInvalid':'自定义路径无效（已回退内置）','env.configuredPath':'配置的路径',
+      'env.hw':'硬件与驱动','env.ram':'内存','env.device':'设备 {0}','env.accel':'加速设备','env.noneCpu':'未检测到（仅 CPU）',
+      'env.gpuDriver':'显卡 / 驱动','env.nvidia':'NVIDIA 驱动','env.disk':'磁盘 {0}',
+      'env.dirs':'目录与配置','env.os':'操作系统','env.configFile':'配置文件','env.dataDir':'数据目录','env.modelsDir':'模型默认目录',
+      'env.modelDirs':'模型目录','env.dirOk':'目录可用','env.dirMissing':'路径不存在（已忽略）','env.dirCfg':'配置值：{0}',
+      'env.unknown':'未检测到','env.notInstalled':'未安装','env.missing':'缺失','env.ready':'已就绪','env.builtOn':'构建于 {0}','env.files':'{0} 个文件',
+      'env.missingFiles':'缺少 {0}','env.complete':'齐全','env.threads':'{0} 线程','env.avail':'可用 {0} GB','env.remain':'剩余 {0} GB',
+      'env.ramKV':'{0} GB（可用 {1} GB）','env.devKV':'{0} MiB（可用 {1} MiB）','env.noneDash':'—',
+      'env.copyOk':'诊断信息已复制到剪贴板（{0} 字符）','env.recheckOk':'环境检测已更新','env.noDirs':'没有配置模型目录',
+      'env.driverFallback':'存在但无法读取版本','env.noNvidia':'未安装 NVIDIA 驱动（或非 NVIDIA 显卡）',
+      'env.cudaWarn':'检测到 NVIDIA 驱动，但运行时未列出 CUDA 设备；将使用 CPU 模式',
+      'env.cudaNone':'未检测到 NVIDIA 显卡/驱动，将以 CPU 模式运行','env.cudaOk':'GPU 加速','env.cudaDetail':'CUDA 设备可用（{0} 个）',
+      'env.chkRuntime':'llama.cpp 运行时','env.chkRtMissing':'未找到可用的 llama-server.exe，请检查 runtime\\bin',
+      'env.chkFiles':'运行时关键文件','env.chkFilesOk':'核心 DLL 齐全（{0} 项）',
+      'env.chkWebview':'WebView2 运行时','env.chkWebviewMissing':'未检测到，界面将无法内嵌（可用系统浏览器打开，或安装 WebView2 Evergreen Runtime）',
+      'env.chkUi':'定制 UI 文件','env.chkUiMissing':'runtime\\ui\\index.html 缺失，请从原始压缩包恢复',
+      'env.chkCuda':'GPU 加速','env.chkNvidia':'NVIDIA 驱动','env.chkDirs':'模型目录','env.chkDirsOk':'{0} 个可用目录',
+      'env.chkDirsIgnored':'，{0} 个路径不存在（已忽略）','env.chkDirsNone':'没有可用的模型目录，请添加包含 .gguf 的文件夹',
+      'env.chkDisk':'磁盘空间','env.chkSystem':'系统',
+
+      'logs.files':'日志文件','logs.refresh':'刷新','logs.dir':'目录','logs.auto':'自动刷新','logs.copy':'复制','logs.bottom':'到底部',
+      'logs.hint':'选择左侧日志文件查看内容。','logs.empty':'暂无日志文件','logs.client':'客户端','logs.server':'模型服务','logs.current':'当前',
+      'logs.readFail':'读取日志失败：{0}','logs.copied':'日志已复制到剪贴板','logs.noneSelected':'未选择日志'
+    },
+    en: {
+      'btn.refresh':'Refresh','btn.copy':'Copy','btn.cancel':'Cancel','btn.ok':'OK','btn.save':'Save settings','btn.defaults':'Restore defaults','btn.open':'Open',
+      'common.running':'Running','common.loading':'Loading…','common.lastUsed':'Last used','common.current':'Current','common.openFolder':'Open folder',
+      'common.notExist':'missing','common.expandAll':'Expand all','common.collapseAll':'Collapse all',
+      'models.title':'Models',
+      'models.subtitle':'{0} models · {1} total · quantization and sibling vision projector (mmproj) detected automatically',
+      'models.search':'Search name, quant or path…',
+      'models.refresh':'Refresh','models.addFolder':'Add model folder','models.addDir':'+ Add folder',
+      'models.dirLabel':'Model folders',
+      'models.empty.t':'No models found yet',
+      'models.empty.s':'Put .gguf model files (or whole model folders) into the models folder,<br>or use "Add model folder" to point at an existing folder (e.g. D:\\models).<br>Subfolders are scanned; mmproj-*.gguf and files under 50 MB are ignored.',
+      'models.empty.open':'Open models folder','models.empty.refresh':'Refresh',
+      'models.nomatch.t':'No models match "{0}"','models.nomatch.s':'Try another keyword or clear the search box.',
+      'models.vision':'Vision · mmproj','models.quant':'Quant {0}','models.modified':'Modified {0}',
+      'models.loadChat':'Load & chat','models.viewChat':'View chat','models.viewProgress':'View progress','models.reload':'Reload',
+      'models.stop':'Stop server','models.loading':'Loading…',
+      'models.remove.t':'Remove folder','models.remove.msg':'Remove this folder from the library?\n{0}\n\nNo files on disk will be deleted.','models.remove.ok':'Remove',
+
+      'set.save':'Save settings','set.defaults':'Restore defaults','set.dirty':'Unsaved changes','set.saved':'All changes saved',
+      'set.savedRestart':'Saved · some changes need a server restart',
+      'set.restartBanner':'Some settings take effect after restarting the model server (the running server still uses the old values).','set.restartNow':'Restart server now',
+      'set.toastSaved':'Settings saved','set.toastSavedRestart':'Settings saved; restart the server to apply','set.toastReset':'Defaults restored',
+      'set.reset.msg':'Restore default settings?\nModel folders, last used model, language and font size are kept.','set.reset.ok':'Restore',
+      'set.previewTitle':'Launch command preview','set.previewDesc':'Actual arguments passed to llama-server for the current settings (updates live).',
+      'set.previewBusy':'Generating…','set.previewErr':'Incomplete settings: {0}',
+      'set.tab.model':'Model & reasoning','set.tab.sampling':'Sampling','set.tab.perf':'Performance','set.tab.server':'Server & network','set.tab.client':'Client',
+
+      'g.ctx':'Context & GPU offload','g.ctxDesc':'Context size and how many layers are offloaded to the GPU — these drive VRAM usage and speed.',
+      'g.attn':'Attention & reasoning','g.attnDesc':'Flash Attention and reasoning / thinking mode.',
+      'g.tpl':'Template & cache','g.tplDesc':'Chat template engine, vision projector and prompt cache.',
+      'g.samp1':'Core sampling','g.samp1Desc':'Temperature, Top-P, Top-K and Min-P.',
+      'g.samp2':'Penalties & length','g.samp2Desc':'Repeat / presence / frequency penalties, seed and max tokens.',
+      'g.threads':'Threads & batching','g.threadsDesc':'Threads and batch sizes for generation and prompt processing.',
+      'g.kv':'KV cache & loading','g.kvDesc':'KV cache precision, offload, model load mode and memory fit.',
+      'g.net':'Port & access','g.netDesc':'Server port, LAN access and API authentication.',
+      'g.adv':'Logging & advanced','g.advDesc':'Log level and extra launch arguments.',
+      'g.appearance':'Appearance','g.appearanceDesc':'Interface language and font size.',
+      'g.startup':'Startup & tray','g.startupDesc':'Control client startup and closing behaviour.',
+      'g.dirs':'Model folders & quit','g.dirsDesc':'Model folders are managed on the Models page.',
+
+      'r.ctx':'Context size','h.ctx':'Max tokens for prompt + reply. Larger values use more VRAM/RAM (KV cache grows with it).',
+      'r.gpu':'GPU layers','h.gpu':'99 offloads all layers to the GPU; lower values save VRAM at the cost of speed; 0 = CPU only.',
+      'h.gpuNo':'No NVIDIA GPU/driver detected; the server will start in CPU mode automatically.',
+      'chip.all':'All (99)','chip.cpu':'CPU only (0)','badge.noGpu':'No GPU driver',
+      'r.parallel':'Parallel slots','h.parallel':'Concurrent requests (--parallel). Keep 1 for personal use; more slots multiply KV cache usage.',
+      'r.fa':'Flash Attention','h.fa':'Optimization for attention computation. -fa on is usually faster; use auto / off on older GPUs.',
+      'r.reasoning':'Reasoning mode','h.reasoning':'Controls whether reasoning models output thinking (--reasoning). auto follows the chat template.',
+      'r.budget':'Reasoning budget','h.budget':'Cap on thinking tokens: -1 unlimited, 0 stop immediately, N as the limit (--reasoning-budget).',
+      'opt.on':'On','opt.auto':'Auto','opt.off':'Off',
+      't.jinja':'Use Jinja chat template','t.autoMmproj':'Auto-load sibling vision projector (mmproj)','t.promptCache':'Enable prompt cache',
+      's.temp':'Temperature','s.temp.h':'Default 0.80; higher is more random',
+      's.topP':'Top-P','s.topP.h':'Default 0.95; 1.0 = disabled',
+      's.topK':'Top-K','s.topK.h':'Default 40; 0 = disabled',
+      's.minP':'Min-P','s.minP.h':'Default 0.05; 0 = disabled',
+      's.repPen':'Repeat penalty','s.repPen.h':'Default 1.00; 1.0 = disabled',
+      's.repLastN':'Repeat last N','s.repLastN.h':'Default 64; 0 = disabled',
+      's.presPen':'Presence penalty','s.presPen.h':'Default 0.00',
+      's.freqPen':'Frequency penalty','s.freqPen.h':'Default 0.00',
+      's.seed':'Seed','s.seed.h':'Default -1 = random each time',
+      's.nPredict':'Max tokens to generate','s.nPredict.h':'Default -1 = unlimited',
+      'r.threads':'Threads','h.threads':'CPU threads for generation, 0 = auto{0}.','h.threadsCores':' ({0} logical cores)',
+      'r.threadsBatch':'Batch threads','h.threadsBatch':'Threads for prompt processing, 0 = same as threads.',
+      'r.batch':'Batch size','h.batch':'Logical batch -b (default 2048) and physical batch -ub (default 512). Usually no need to change.',
+      'lbl.logical':'Logical','lbl.physical':'Physical',
+      'r.kvType':'KV cache type','h.kvType':'Data types for K / V cache (-ctk / -ctv). q8_0 saves about half the KV memory with little quality loss.',
+      'r.loadMode':'Model load mode','h.loadMode':'auto lets the runtime decide; mlock keeps the model in RAM (needs enough memory); mmap loads faster.',
+      'lm.auto':'auto','lm.mmap':'mmap (memory map)','lm.none':'none (plain read)','lm.mlock':'mlock (lock in RAM)','lm.mmapmlock':'mmap+mlock','lm.dio':'dio (direct I/O)',
+      'r.vram':'VRAM & KV offload','h.vram':'Defaults are fine. With "Fit to device memory" off, -ngl / -c are used exactly as set.',
+      't.kvOffload':'Offload KV cache to GPU','t.fit':'Fit to device memory (--fit)',
+      'r.port':'Port','h.port':'Port for llama-server (default 8080). If busy it automatically moves to the next free port.',
+      'r.lan':'LAN access','h.lan':'Listens on 0.0.0.0 so other devices on your LAN can reach the model. Use only on trusted networks; consider setting an API key.',
+      't.allowLan':'Allow LAN access (--host 0.0.0.0)','badge.lan':'LAN enabled',
+      'r.apiKey':'API Key','h.apiKey':'Optional: require Bearer auth for HTTP endpoints. Note: the built-in web UI may need re-authentication once set; only enable for sharing.',
+      'apiKey.ph':'Leave blank to disable auth',
+      'r.verbosity':'Log verbosity','h.verbosity':'llama-server log level (-lv). Use info or higher when troubleshooting.',
+      'v.0':'0 · minimal','v.1':'1 · errors','v.2':'2 · warnings','v.3':'3 · info (default)','v.4':'4 · trace','v.5':'5 · debug',
+      'r.extraArgs':'Extra arguments','h.extraArgs':'Appended verbatim to the llama-server command line (advanced). Example: --no-warmup --cache-reuse 256',
+      'extraArgs.ph':'e.g. --no-warmup --cache-reuse 256',
+      'r.language':'Language','h.language':'Language of the client shell and panels (the chat UI language is set separately in the chat settings).',
+      'lang.zh':'简体中文','lang.en':'English',
+      'r.fontSize':'Font size','h.fontSize':'Adjust text size across the client UI; previewed immediately and applied after saving.',
+      'fs.0':'Small','fs.1':'Default','fs.2':'Large','fs.3':'Extra large',
+      'r.startup':'Startup & tray','h.startup':'Control client startup and closing behaviour.',
+      't.autoStart':'Auto-load last model on launch','t.closeToTray':'Minimize to tray on close','t.launchAtLogin':'Launch at login',
+      'r.dirs':'Model folders','h.dirs':'Add or remove model folders on the Models page.',
+      'btn.goModels':'Go to Models','btn.quit':'Quit application','btn.browse':'Browse…',
+      'r.runtime':'Runtime folder','h.runtime':'Leave blank to use the bundled runtime. The lite edition needs a folder containing llama-server.exe (the llama.cpp bin folder or extracted root).',
+      'runtimeDir.ph':'Blank = bundled runtime',
+      'runtime.invalidToast':'No llama-server.exe found in that folder. Pick the llama.cpp bin folder or extracted root.',
+      'quit.msg':'Quit Llama Desktop?\nThe running model server will be stopped.','quit.ok':'Quit',
+      'models.runtimeMissing':'llama.cpp runtime not found: the lite edition needs a folder containing llama-server.exe before loading models.',
+      'models.runtimeMissingBtn':'Set runtime folder',
+
+      'env.title':'Environment','env.subtitle':'Automatically checks the client, llama.cpp runtime, GPU driver, system components and folders — all live from this machine.',
+      'env.recheck':'Re-check','env.copyDiag':'Copy diagnostics','env.openLogs':'Open logs folder',
+      'env.checking':'Checking environment… the first run queries the runtime for version and devices (1–3s).',
+      'env.health':'Health check','env.healthAll':'All key checks passed. You can load models normally.','env.healthSome':'Some items need attention; details are listed below.',
+      'env.client':'Client','env.version':'Version','env.appDir':'App folder',
+      'env.runtime':'llama.cpp runtime','env.compiler':'Compiler','env.keyFiles':'Key files','env.rtDir':'Runtime folder','env.ui':'Custom UI','env.uiDir':'UI folder',
+      'env.source':'Runtime source','env.srcBundled':'Bundled runtime','env.srcCustom':'Custom runtime','env.srcInvalid':'Invalid path (fell back to bundled)','env.configuredPath':'Configured path',
+      'env.hw':'Hardware & drivers','env.ram':'Memory','env.device':'Device {0}','env.accel':'Accelerator','env.noneCpu':'None detected (CPU only)',
+      'env.gpuDriver':'GPU / driver','env.nvidia':'NVIDIA driver','env.disk':'Disk {0}',
+      'env.dirs':'Folders & config','env.os':'OS','env.configFile':'Config file','env.dataDir':'Data folder','env.modelsDir':'Default models folder',
+      'env.modelDirs':'Model folders','env.dirOk':'Available','env.dirMissing':'Path not found (ignored)','env.dirCfg':'configured: {0}',
+      'env.unknown':'not detected','env.notInstalled':'not installed','env.missing':'missing','env.ready':'ready','env.builtOn':'built {0}','env.files':'{0} files',
+      'env.missingFiles':'Missing {0}','env.complete':'complete','env.threads':'{0} threads','env.avail':'{0} GB free','env.remain':'{0} GB',
+      'env.ramKV':'{0} GB ({1} GB free)','env.devKV':'{0} MiB ({1} MiB free)','env.noneDash':'—',
+      'env.copyOk':'Diagnostics copied to clipboard ({0} chars)','env.recheckOk':'Environment re-checked','env.noDirs':'No model folders configured',
+      'env.driverFallback':'present, version unavailable','env.noNvidia':'No NVIDIA driver installed (or non-NVIDIA GPU)',
+      'env.cudaWarn':'NVIDIA driver found but the runtime lists no CUDA device; CPU mode will be used',
+      'env.cudaNone':'No NVIDIA GPU/driver detected; CPU mode will be used','env.cudaOk':'GPU acceleration','env.cudaDetail':'CUDA device available ({0})',
+      'env.chkRuntime':'llama.cpp runtime','env.chkRtMissing':'No usable llama-server.exe found; check runtime\\bin',
+      'env.chkFiles':'Runtime key files','env.chkFilesOk':'Core DLLs present ({0})',
+      'env.chkWebview':'WebView2 Runtime','env.chkWebviewMissing':'Not found; embedding is unavailable (open in system browser or install WebView2 Evergreen Runtime)',
+      'env.chkUi':'Custom UI files','env.chkUiMissing':'runtime\\ui\\index.html is missing; restore it from the original archive',
+      'env.chkCuda':'GPU acceleration','env.chkNvidia':'NVIDIA driver','env.chkDirs':'Model folders','env.chkDirsOk':'{0} available folder(s)',
+      'env.chkDirsIgnored':', {0} path(s) not found (ignored)','env.chkDirsNone':'No usable model folder; add one containing .gguf files',
+      'env.chkDisk':'Disk space','env.chkSystem':'System',
+
+      'logs.files':'Log files','logs.refresh':'Refresh','logs.dir':'Folder','logs.auto':'Auto refresh','logs.copy':'Copy','logs.bottom':'Bottom',
+      'logs.hint':'Select a log file on the left.','logs.empty':'No log files','logs.client':'Client','logs.server':'Server','logs.current':'Current',
+      'logs.readFail':'Failed to read log: {0}','logs.copied':'Log copied to clipboard','logs.noneSelected':'No log selected'
+    }
+  };
+
+  var lang = 'zh';
+  var T = DICT.zh;
+  function t(key){
+    var args = Array.prototype.slice.call(arguments, 1);
+    var s = T[key];
+    if (s === undefined) s = DICT.zh[key];
+    if (s === undefined) s = key;
+    for (var i = 0; i < args.length; i++) s = s.split('{' + i + '}').join(String(args[i]));
+    return s;
+  }
+  function setLang(l){
+    lang = (l === 'en') ? 'en' : 'zh';
+    T = DICT[lang];
+    document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
+  }
+  function applyDocFont(px){
+    var n = parseInt(px, 10);
+    if (!(n >= 12 && n <= 18)) n = 14;
+    document.documentElement.style.fontSize = n + 'px';
+  }
+  function applyDocTheme(theme){
+    if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
+    setFaviconForTheme();
+  }
+  function setFaviconForTheme(){
+    try {
+      var ds = document.documentElement.getAttribute('data-theme');
+      var dark = ds ? (ds === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var link = document.getElementById('favicon');
+      if (link) link.setAttribute('href', dark ? 'favicon-dark.svg' : 'favicon.svg');
+    } catch(e){}
+  }
+
+  // ============================================================
+  //  bridge & state
+  // ============================================================
+  var ST = null;
+  var currentTab = 'models';
+  var dirty = false;
+  var draft = null;
+  var modelsFilter = '';
+  var envRequested = false;
+  var previewTimer = null;
+  var lastSig = {};
+  var settingsTab = 'model';
+  var openGroups = {};
+  var log = { files: [], selected: null, content: '', auto: true, fetching: false, timer: null, lastFilesFetch: 0 };
+  var seq = 0;
+  var pending = {};
+
+  function call(cmd, args){
+    return new Promise(function(resolve, reject){
+      var id = 'c' + (++seq);
+      pending[id] = { resolve: resolve, reject: reject };
+      var msg = Object.assign({ id: id, cmd: cmd }, args || {});
+      try { window.chrome.webview.postMessage(msg); }
+      catch (e) { delete pending[id]; reject(new Error('IPC error: ' + e.message)); return; }
+      setTimeout(function(){
+        if (pending[id]) { delete pending[id]; reject(new Error(lang === 'en' ? 'Operation timed out' : '操作超时，请重试')); }
+      }, 30000);
+    });
+  }
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', function(ev){
+      var msg = ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.event === 'state') { onState(msg.state); return; }
+      if (msg.event === 'toast') { toast(msg.level, msg.message); return; }
+      if (msg.id && pending[msg.id]) {
+        var p = pending[msg.id]; delete pending[msg.id];
+        if (msg.ok) p.resolve(msg.data); else p.reject(new Error(msg.error || 'failed'));
+      }
+    });
+  } else {
+    window.addEventListener('message', function(ev){
+      var msg = ev.data; if (!msg || typeof msg !== 'object') return;
+      if (msg.event === 'state') onState(msg.state);
+      else if (msg.event === 'toast') toast(msg.level, msg.message);
+      else if (msg.id && pending[msg.id]) { var p = pending[msg.id]; delete pending[msg.id]; if (msg.ok) p.resolve(msg.data); else p.reject(new Error(msg.error || 'failed')); }
+    });
+  }
+
+  function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function samePath(a, b){
+    if (!a || !b) return false;
+    var x = String(a).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+    var y = String(b).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+    return x === y;
+  }
+  function fmtDate(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function fmtGB(bytes){
+    if (!bytes) return '0 GB';
+    var gb = bytes / 1024 / 1024 / 1024;
+    return gb >= 1 ? gb.toFixed(2) + ' GB' : (bytes / 1024 / 1024).toFixed(0) + ' MB';
+  }
+  function toast(level, message){
+    var box = document.getElementById('toasts');
+    var el = document.createElement('div');
+    el.className = 'toast ' + (level || 'info');
+    el.textContent = message || '';
+    box.appendChild(el);
+    setTimeout(function(){ el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(function(){ el.remove(); }, 260); }, 3200);
+  }
+  var modalResolve = null;
+  function confirmDialog(text, okText, danger){
+    return new Promise(function(resolve){
+      modalResolve = resolve;
+      document.getElementById('mtext').textContent = text;
+      var ok = document.getElementById('mok');
+      ok.textContent = okText || t('btn.ok');
+      ok.className = 'btn ' + (danger ? 'danger' : 'primary');
+      document.getElementById('mcancel').textContent = t('btn.cancel');
+      document.getElementById('modal').classList.remove('hidden');
+    });
+  }
+  document.getElementById('mok').addEventListener('click', function(){ document.getElementById('modal').classList.add('hidden'); if (modalResolve) { var r = modalResolve; modalResolve = null; r(true); } });
+  document.getElementById('mcancel').addEventListener('click', function(){ document.getElementById('modal').classList.add('hidden'); if (modalResolve) { var r = modalResolve; modalResolve = null; r(false); } });
+
+  function onState(s){
+    if (!s) return;
+    ST = s;
+    var cfg = s.config || {};
+    if (s.app && s.app.theme) applyDocTheme(s.app.theme);
+    if (cfg.language !== undefined && !dirty) {
+      var wantLang = (cfg.language === 'en') ? 'en' : 'zh';
+      if (wantLang !== lang) { setLang(wantLang); relocalize(); }
+    }
+    if (cfg.uiFontSize !== undefined && !dirty) applyDocFont(cfg.uiFontSize);
+    if (!dirty && ST.config) draft = clone(ST.config);
+    if (currentTab === 'models') renderModelsIfChanged();
+    else if (currentTab === 'settings') { updateRestartBanner(); if (!dirty) renderSettingsIfChanged(); else updateSaveBar(); }
+    else if (currentTab === 'env') renderEnvIfChanged();
+    else if (currentTab === 'logs') { refreshLogFiles(false); }
+  }
+
+  function relocalize(){
+    if (currentTab === 'models') { lastSig.models = ''; renderModelsIfChanged(); }
+    else if (currentTab === 'settings') { renderSettings(); }
+    else if (currentTab === 'env') { lastSig.env = ''; renderEnvIfChanged(); }
+    else if (currentTab === 'logs') { initLogsShell(); renderLogItems(); updateLogHeader(); }
+  }
+
+  function showTab(tab){
+    if (tab !== 'chat' && document.getElementById('tab-' + tab)) {
+      currentTab = tab;
+      var tabs = document.querySelectorAll('.tab-page');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].id === 'tab-' + tab);
+      if (tab === 'models') { lastSig.models = ''; renderModelsIfChanged(); }
+      else if (tab === 'settings') { if (!dirty && ST && ST.config) draft = clone(ST.config); renderSettings(); }
+      else if (tab === 'env') { lastSig.env = ''; renderEnvIfChanged(); ensureEnv(); }
+      else if (tab === 'logs') { initLogsShell(); refreshLogFiles(true); startLogTimer(); }
+      if (tab !== 'logs') stopLogTimer();
+    }
+  }
+  window.__panel = { showTab: showTab };
+
+  // ============================================================
+  //  MODELS
+  // ============================================================
+  function renderModelsIfChanged(){
+    if (!ST) return;
+    var sig = JSON.stringify({ m: ST.models, f: modelsFilter, s: ST.status.state, p: ST.status.modelPath, c: ST.config.modelDirs, l: lang, rt: ST.app ? { src: ST.app.runtimeSource, bundled: ST.app.bundledRuntimeAvailable } : null });
+    if (lastSig.models === sig) return;
+    lastSig.models = sig;
+    renderModels();
+  }
+  function renderModels(){
+    var el = document.getElementById('tab-models');
+    var ae = document.activeElement;
+    var focusId = ae && ae.id === 'modelSearch' ? 'modelSearch' : null;
+    var selStart = focusId ? ae.selectionStart : null;
+    var models = (ST && ST.models) || [];
+    var totalBytes = models.reduce(function(a, m){ return a + (m.sizeBytes || 0); }, 0);
+    var dirs = (ST && ST.env && ST.env.modelDirs) || (ST ? ST.config.modelDirs.map(function(d){ return { configured: d, path: d, exists: true }; }) : []);
+    var dirHtml = '<div class="dirbar"><span>' + t('models.dirLabel') + '</span>';
+    dirs.forEach(function(d){
+      dirHtml += '<span class="dir-chip ' + (d.exists === false ? 'missing' : '') + '" title="' + esc(d.path || d.configured) + '"><span class="p">' + esc(d.path || d.configured) + '</span>' +
+        (d.exists === false ? '<span class="small">' + t('common.notExist') + '</span>' : '') +
+        '<button class="x" data-act="removeDir" data-dir="' + esc(d.configured) + '" title="' + esc(t('models.remove.ok')) + '">×</button></span>';
+    });
+    dirHtml += '<button class="btn xs" data-act="addModelDir">' + t('models.addDir') + '</button></div>';
+
+    var html = '<div class="wrap-wide">';
+    html += '<div class="page-head"><div><div class="page-title">' + t('models.title') + '</div><div class="page-sub">' + t('models.subtitle', models.length, fmtGB(totalBytes)) + '</div></div>' +
+      '<div class="toolbar"><input id="modelSearch" class="search" type="text" placeholder="' + esc(t('models.search')) + '" value="' + esc(modelsFilter) + '">' +
+      '<button class="btn" data-act="refreshModels">' + t('models.refresh') + '</button>' +
+      '<button class="btn primary" data-act="addModelDir">+ ' + t('models.addFolder') + '</button></div></div>';
+    if (ST.app && !ST.app.bundledRuntimeAvailable && ST.app.runtimeSource !== 'custom')
+      html += '<div class="banner warn" style="margin:.55rem 0 0"><span>' + t('models.runtimeMissing') + '</span><button class="btn sm primary" data-act="goRuntimeSettings">' + t('models.runtimeMissingBtn') + '</button></div>';
+    html += dirHtml;
+    html += '<div id="modelsBody">' + modelsBodyHtml() + '</div></div>';
+    el.innerHTML = html;
+    if (focusId) { var ni = document.getElementById(focusId); if (ni) { ni.focus(); try { ni.setSelectionRange(selStart, selStart); } catch(e){} } }
+  }
+  function modelsBodyHtml(){
+    var models = (ST && ST.models) || [];
+    var q = modelsFilter.trim().toLowerCase();
+    var list = models.filter(function(m){
+      if (!q) return true;
+      return (m.name + ' ' + m.quant + ' ' + m.path).toLowerCase().indexOf(q) >= 0;
+    });
+    if (models.length === 0) {
+      return '<div class="empty"><div class="t">' + t('models.empty.t') + '</div>' +
+        '<div class="s">' + t('models.empty.s') + '</div>' +
+        '<div class="b"><button class="btn primary" data-act="addModelDir">+ ' + t('models.addFolder') + '</button>' +
+        '<button class="btn" data-act="openPath" data-kind="models">' + t('models.empty.open') + '</button>' +
+        '<button class="btn ghost" data-act="refreshModels">' + t('models.empty.refresh') + '</button></div></div>';
+    }
+    if (list.length === 0) return '<div class="empty"><div class="t">' + esc(t('models.nomatch.t', modelsFilter)) + '</div><div class="s">' + t('models.nomatch.s') + '</div></div>';
+    var st = ST.status;
+    var html = '<div class="models-grid">';
+    list.forEach(function(m){
+      var isActive = (st.state === 'running' || st.state === 'loading') && samePath(st.modelPath, m.path);
+      var isLast = ST.config && samePath(ST.config.lastModel, m.path);
+      html += '<div class="model-card ' + (isActive ? 'active' : '') + '">';
+      html += '<div class="model-top"><span class="model-name">' + esc(m.name) + '</span>' +
+        '<span class="badge mono">' + esc(m.quant) + '</span>' +
+        (m.hasMmproj ? '<span class="badge">' + t('models.vision') + '</span>' : '') +
+        (st.state === 'running' && isActive ? '<span class="badge ok"><span class="dot" style="margin-right:.3rem"></span>' + t('common.running') + '</span>' : '') +
+        (st.state === 'loading' && isActive ? '<span class="badge"><span class="spin" style="margin-right:.35rem"></span>' + t('models.loading') + '</span>' : '') +
+        (!isActive && isLast ? '<span class="badge">' + t('common.lastUsed') + '</span>' : '') +
+        '</div>';
+      html += '<div class="model-meta"><span>' + esc(m.sizeText) + '</span><span class="sep">·</span><span>' + esc(t('models.quant', m.quant)) + '</span>' +
+        (m.modifiedUtc ? '<span class="sep">·</span><span>' + esc(t('models.modified', fmtDate(m.modifiedUtc))) + '</span>' : '') + '</div>';
+      html += '<div class="model-path" title="' + esc(m.path) + '">' + esc(m.path) + '</div>';
+      html += '<div class="model-actions">';
+      if (isActive && st.state === 'running') {
+        html += '<button class="btn primary sm" data-act="showChat">' + t('models.viewChat') + '</button>';
+        html += '<button class="btn sm" data-act="restartServer">' + t('models.reload') + '</button>';
+        html += '<button class="btn sm" data-act="stopServerBtn">' + t('models.stop') + '</button>';
+      } else if (isActive && st.state === 'loading') {
+        html += '<button class="btn sm" disabled>' + t('models.loading') + '</button>';
+        html += '<button class="btn sm" data-act="showChat">' + t('models.viewProgress') + '</button>';
+      } else {
+        html += '<button class="btn primary sm" data-act="startModel" data-path="' + esc(m.path) + '">' + t('models.loadChat') + '</button>';
+      }
+      html += '<button class="btn ghost sm" data-act="openPath" data-path="' + esc(m.dir) + '">' + t('common.openFolder') + '</button>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  // ============================================================
+  //  SETTINGS
+  // ============================================================
+  var INT_KEYS = ['ctxSize','gpuLayers','parallel','reasoningBudget','threads','threadsBatch','batchSize','ubatchSize','port','verbosity','uiFontSize'];
+  var LABELS = { ctxSize:'r.ctx', gpuLayers:'r.gpu', parallel:'r.parallel', reasoningBudget:'r.budget', threads:'r.threads', threadsBatch:'r.threadsBatch', batchSize:'r.batch', ubatchSize:'r.batch', port:'r.port', verbosity:'r.verbosity', uiFontSize:'r.fontSize' };
+  var CTX_PRESETS = [4096, 8192, 16384, 32768, 65536];
+  var KV_TYPES = ['f16','bf16','f32','q8_0','q4_0','q4_1','q5_0','q5_1','f8_e4m3','iq4_nl'];
+  var FONT_CHOICES = [[12,'fs.0'],[14,'fs.1'],[16,'fs.2'],[18,'fs.3']];
+
+  var SETTINGS_TABS = [
+    { id:'model', title:'set.tab.model', groups:[
+      { id:'ctx', title:'g.ctx', desc:'g.ctxDesc' },
+      { id:'attn', title:'g.attn', desc:'g.attnDesc' },
+      { id:'tpl', title:'g.tpl', desc:'g.tplDesc' }
+    ]},
+    { id:'sampling', title:'set.tab.sampling', groups:[
+      { id:'samp1', title:'g.samp1', desc:'g.samp1Desc' },
+      { id:'samp2', title:'g.samp2', desc:'g.samp2Desc' }
+    ]},
+    { id:'perf', title:'set.tab.perf', groups:[
+      { id:'threads', title:'g.threads', desc:'g.threadsDesc' },
+      { id:'kv', title:'g.kv', desc:'g.kvDesc' }
+    ]},
+    { id:'server', title:'set.tab.server', groups:[
+      { id:'net', title:'g.net', desc:'g.netDesc' },
+      { id:'adv', title:'g.adv', desc:'g.advDesc' }
+    ]},
+    { id:'client', title:'set.tab.client', groups:[
+      { id:'appearance', title:'g.appearance', desc:'g.appearanceDesc' },
+      { id:'startup', title:'g.startup', desc:'g.startupDesc' },
+      { id:'dirs', title:'g.dirs', desc:'g.dirsDesc' }
+    ]}
+  ];
+  function isGroupOpen(id){ return openGroups[id] !== false; }
+
+  function markDirty(){
+    dirty = true;
+    updateSaveBar();
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePreview, 450);
+  }
+  function buildPayload(){
+    var c = clone(draft);
+    for (var i = 0; i < INT_KEYS.length; i++) {
+      var k = INT_KEYS[i];
+      var v = c[k];
+      if (v === '' || v === null || v === undefined) throw new Error(t(LABELS[k] || k) + (lang === 'en' ? ' cannot be empty' : ' 不能为空'));
+      var n = Number(v);
+      if (!isFinite(n)) throw new Error(t(LABELS[k] || k) + (lang === 'en' ? ' must be a number' : ' 必须是数字'));
+      c[k] = Math.trunc(n);
+    }
+    return c;
+  }
+  function renderSettingsIfChanged(){
+    if (!ST || !draft) return;
+    var sig = JSON.stringify({ c: draft, a: ST.app ? ST.app.gpuAvailable : null, s: ST.status.restartNeeded, env: ST.env && ST.env.system ? ST.env.system.logicalCpu : null, tab: settingsTab, og: openGroups, l: lang });
+    if (lastSig.settings === sig) return;
+    lastSig.settings = sig;
+    renderSettings();
+  }
+
+  function row(labelKey, hintHtml, ctl){
+    return '<div class="row"><div class="label"><b>' + t(labelKey) + '</b><span>' + hintHtml + '</span></div><div class="ctl">' + ctl + '</div></div>';
+  }
+  function toggle(labelKey, key, on){
+    return '<label class="nowrap" style="display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.9rem">' +
+      '<button type="button" class="switch ' + (on ? 'on' : '') + '" data-act="toggle" data-key="' + key + '"></button>' + t(labelKey) + '</label>';
+  }
+  function seg(key, val, opts){
+    return '<span class="segmented">' + opts.map(function(o){
+      return '<button type="button" class="' + (String(val) === String(o[0]) ? 'on' : '') + '" data-act="seg" data-key="' + key + '" data-val="' + o[0] + '">' + esc(t(o[1])) + '</button>';
+    }).join('') + '</span>';
+  }
+  function sampField(labelKey, key, value, hintKey){
+    return '<div class="sf"><b>' + t(labelKey) + '</b>' +
+      '<input type="text" data-key="' + key + '" value="' + esc(value) + '" placeholder="' + esc(t(hintKey)) + '" spellcheck="false" inputmode="decimal">' +
+      '<div class="hint">' + esc(t(hintKey)) + '</div></div>';
+  }
+  function groupHtml(g, inner){
+    var open = isGroupOpen(g.id);
+    var chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    return '<div class="group ' + (open ? '' : 'collapsed') + '" data-group="' + g.id + '">' +
+      '<button type="button" class="group-head" data-act="toggleGroup" data-group="' + g.id + '"><span><span class="gt">' + t(g.title) + '</span><span class="gd">' + t(g.desc) + '</span></span>' + chev + '</button>' +
+      '<div class="group-body">' + inner + '</div></div>';
+  }
+
+  function renderSettings(){
+    var el = document.getElementById('tab-settings');
+    if (!ST || !draft) return;
+    var d = draft;
+    var gpuAvail = ST.app && ST.app.gpuAvailable;
+    var cores = ST.env && ST.env.system ? ST.env.system.logicalCpu : '';
+
+    var gCtx = '';
+    gCtx += row('r.ctx', t('h.ctx'),
+      '<input type="number" class="num" data-key="ctxSize" value="' + esc(d.ctxSize) + '" min="256" max="2097152">' +
+      '<span class="chips">' + CTX_PRESETS.map(function(p){ return '<button type="button" class="chip" data-act="preset" data-key="ctxSize" data-val="' + p + '">' + p + '</button>'; }).join('') + '</span>');
+    gCtx += row('r.gpu', gpuAvail ? t('h.gpu') : t('h.gpuNo'),
+      '<input type="number" class="num" data-key="gpuLayers" value="' + esc(d.gpuLayers) + '" min="0" max="999">' +
+      '<span class="chips"><button type="button" class="chip" data-act="preset" data-key="gpuLayers" data-val="99">' + t('chip.all') + '</button><button type="button" class="chip" data-act="preset" data-key="gpuLayers" data-val="0">' + t('chip.cpu') + '</button></span>' +
+      (gpuAvail ? '' : '<span class="badge warn">' + t('badge.noGpu') + '</span>'));
+    gCtx += row('r.parallel', t('h.parallel'), '<input type="number" class="num" data-key="parallel" value="' + esc(d.parallel) + '" min="1" max="16">');
+
+    var gAttn = '';
+    gAttn += row('r.fa', t('h.fa'), seg('flashAttn', d.flashAttn, [['on','opt.on'],['auto','opt.auto'],['off','opt.off']]));
+    gAttn += row('r.reasoning', t('h.reasoning'), seg('reasoning', d.reasoning, [['auto','opt.auto'],['on','opt.on'],['off','opt.off']]));
+    gAttn += row('r.budget', t('h.budget'), '<input type="number" class="num" data-key="reasoningBudget" value="' + esc(d.reasoningBudget) + '" min="-1" max="1000000">');
+
+    var gTpl = '<div style="display:flex;flex-direction:column;gap:.7rem;padding:.9rem 0 .6rem">' +
+      toggle('t.jinja', 'jinja', d.jinja) + toggle('t.autoMmproj', 'autoMmproj', d.autoMmproj) + toggle('t.promptCache', 'promptCache', d.promptCache) + '</div>';
+
+    var gSamp1 = '<div class="sampling-grid">' +
+      sampField('s.temp', 'temp', d.temp, 's.temp.h') +
+      sampField('s.topP', 'topP', d.topP, 's.topP.h') +
+      sampField('s.topK', 'topK', d.topK, 's.topK.h') +
+      sampField('s.minP', 'minP', d.minP, 's.minP.h') + '</div>';
+    var gSamp2 = '<div class="sampling-grid">' +
+      sampField('s.repPen', 'repeatPenalty', d.repeatPenalty, 's.repPen.h') +
+      sampField('s.repLastN', 'repeatLastN', d.repeatLastN, 's.repLastN.h') +
+      sampField('s.presPen', 'presencePenalty', d.presencePenalty, 's.presPen.h') +
+      sampField('s.freqPen', 'frequencyPenalty', d.frequencyPenalty, 's.freqPen.h') +
+      sampField('s.seed', 'seed', d.seed, 's.seed.h') +
+      sampField('s.nPredict', 'nPredict', d.nPredict, 's.nPredict.h') + '</div>';
+
+    var gThreads = '';
+    gThreads += row('r.threads', esc(t('h.threads', cores ? t('h.threadsCores', cores) : '')), '<input type="number" class="num" data-key="threads" value="' + esc(d.threads) + '" min="0" max="512">');
+    gThreads += row('r.threadsBatch', t('h.threadsBatch'), '<input type="number" class="num" data-key="threadsBatch" value="' + esc(d.threadsBatch) + '" min="0" max="512">');
+    gThreads += row('r.batch', t('h.batch'),
+      t('lbl.logical') + ' <input type="number" class="num" data-key="batchSize" value="' + esc(d.batchSize) + '" min="1" max="65536" style="width:5.2rem">' +
+      '&nbsp;' + t('lbl.physical') + ' <input type="number" class="num" data-key="ubatchSize" value="' + esc(d.ubatchSize) + '" min="1" max="65536" style="width:5.2rem">');
+
+    var gKv = '';
+    gKv += row('r.kvType', t('h.kvType'),
+      '<select data-key="kvCacheTypeK">' + KV_TYPES.map(function(x){ return '<option value="' + x + '"' + (d.kvCacheTypeK === x ? ' selected' : '') + '>K: ' + x + '</option>'; }).join('') + '</select>' +
+      '<select data-key="kvCacheTypeV">' + KV_TYPES.map(function(x){ return '<option value="' + x + '"' + (d.kvCacheTypeV === x ? ' selected' : '') + '>V: ' + x + '</option>'; }).join('') + '</select>');
+    gKv += row('r.loadMode', t('h.loadMode'),
+      '<select data-key="loadMode">' + [['auto','lm.auto'],['mmap','lm.mmap'],['none','lm.none'],['mlock','lm.mlock'],['mmap+mlock','lm.mmapmlock'],['dio','lm.dio']].map(function(o){ return '<option value="' + o[0] + '"' + (d.loadMode === o[0] ? ' selected' : '') + '>' + t(o[1]) + '</option>'; }).join('') + '</select>');
+    gKv += row('r.vram', t('h.vram'), toggle('t.kvOffload', 'kvOffload', d.kvOffload) + '<span style="width:.6rem"></span>' + toggle('t.fit', 'fit', d.fit));
+
+    var gNet = '';
+    gNet += row('r.port', t('h.port'), '<input type="number" class="num" data-key="port" value="' + esc(d.port) + '" min="1024" max="65000">');
+    gNet += row('r.runtime', t('h.runtime'),
+      '<input type="text" class="wide mono" data-key="runtimeDir" value="' + esc(d.runtimeDir || '') + '" placeholder="' + esc(t('runtimeDir.ph')) + '" spellcheck="false">' +
+      '<button type="button" class="btn sm" data-act="pickRuntime" style="margin-left:.45rem;white-space:nowrap">' + t('btn.browse') + '</button>');
+    gNet += row('r.lan', t('h.lan'), toggle('t.allowLan', 'allowLan', d.allowLan) + (d.allowLan ? '<span class="badge warn">' + t('badge.lan') + '</span>' : ''));
+    gNet += row('r.apiKey', t('h.apiKey'), '<input type="text" class="wide" data-key="apiKey" value="' + esc(d.apiKey) + '" placeholder="' + esc(t('apiKey.ph')) + '" autocomplete="off" spellcheck="false">');
+
+    var gAdv = '';
+    gAdv += row('r.verbosity', t('h.verbosity'),
+      '<select data-key="verbosity" data-int="1">' + [0,1,2,3,4,5].map(function(v){ return '<option value="' + v + '"' + (String(d.verbosity) === String(v) ? ' selected' : '') + '>' + t('v.' + v) + '</option>'; }).join('') + '</select>');
+    gAdv += row('r.extraArgs', t('h.extraArgs'),
+      '<input type="text" class="wide mono" data-key="extraArgs" value="' + esc(d.extraArgs) + '" placeholder="' + esc(t('extraArgs.ph')) + '" spellcheck="false">');
+
+    var gAppearance = '';
+    gAppearance += row('r.language', t('h.language'), seg('language', d.language, [['zh-CN','lang.zh'],['en','lang.en']]));
+    gAppearance += row('r.fontSize', t('h.fontSize'),
+      '<span class="segmented">' + FONT_CHOICES.map(function(o){
+        return '<button type="button" class="' + (String(d.uiFontSize) === String(o[0]) ? 'on' : '') + '" data-act="seg" data-key="uiFontSize" data-val="' + o[0] + '">' + esc(t(o[1])) + ' ' + o[0] + '</button>';
+      }).join('') + '</span>');
+
+    var gStartup = '<div style="display:flex;flex-direction:column;gap:.7rem;padding:.9rem 0 .6rem">' +
+      toggle('t.autoStart', 'autoStart', d.autoStart) + toggle('t.closeToTray', 'closeToTray', d.closeToTray) + toggle('t.launchAtLogin', 'launchAtLogin', d.launchAtLogin) + '</div>';
+
+    var gDirs = '<div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.9rem 0 .6rem">' +
+      '<button type="button" class="btn sm" data-act="goModels">' + t('btn.goModels') + '</button>' +
+      '<button type="button" class="btn danger sm" data-act="quitApp" style="border-color:var(--danger)">' + t('btn.quit') + '</button></div>';
+
+    var contentMap = {
+      model: { ctx: gCtx, attn: gAttn, tpl: gTpl },
+      sampling: { samp1: gSamp1, samp2: gSamp2 },
+      perf: { threads: gThreads, kv: gKv },
+      server: { net: gNet, adv: gAdv },
+      client: { appearance: gAppearance, startup: gStartup, dirs: gDirs }
+    };
+    var tabDef = SETTINGS_TABS.filter(function(x){ return x.id === settingsTab; })[0] || SETTINGS_TABS[0];
+    var allCollapsed = tabDef.groups.every(function(g){ return !isGroupOpen(g.id); });
+    var groupsHtml = tabDef.groups.map(function(g){ return groupHtml(g, contentMap[tabDef.id][g.id]); }).join('');
+
+    var tabsHtml = '<div class="tabs">' + SETTINGS_TABS.map(function(x){
+      return '<button type="button" class="tab-btn ' + (x.id === settingsTab ? 'active' : '') + '" data-act="tab" data-tab="' + x.id + '">' + t(x.title) + '</button>';
+    }).join('') + '</div>';
+
+    var dotCls = dirty ? 'dirty' : ((ST.status.restartNeeded) ? 'warn' : 'ok');
+    var stateText = dirty ? t('set.dirty') : (ST.status.restartNeeded ? t('set.savedRestart') : t('set.saved'));
+
+    var html = '<div class="wrap">';
+    html += '<div id="restartBanner">' + restartBannerHtml() + '</div>';
+    html += '<div class="savebar"><div class="left ' + (dirty ? 'dirty' : '') + '"><span class="dot ' + dotCls + '"></span><span id="dirtyText">' + stateText + '</span></div>' +
+      '<div class="toolbar">' +
+      '<button type="button" class="btn sm" data-act="toggleAllGroups" data-mode="' + (allCollapsed ? 'expand' : 'collapse') + '">' + t(allCollapsed ? 'common.expandAll' : 'common.collapseAll') + '</button>' +
+      '<button type="button" class="btn" data-act="resetDefaults">' + t('set.defaults') + '</button>' +
+      '<button type="button" class="btn primary" data-act="saveConfig">' + t('set.save') + '</button></div></div>';
+    html += tabsHtml;
+    html += groupsHtml;
+    html += '<div class="group"><div style="padding:.8rem 1.1rem .4rem"><div style="font-size:.96rem;font-weight:600">' + t('set.previewTitle') + '</div>' +
+      '<div class="hint" style="margin:.15rem 0 .5rem">' + t('set.previewDesc') + '</div>' +
+      '<div class="preview" id="cmdPreview">' + t('set.previewBusy') + '</div></div></div>';
+    html += '</div>';
+    el.innerHTML = html;
+    updatePreview();
+  }
+
+  function restartBannerHtml(){
+    if (ST && ST.status && ST.status.restartNeeded) {
+      return '<div class="banner warn"><span>' + t('set.restartBanner') + '</span>' +
+        '<button type="button" class="btn sm primary" data-act="restartNow">' + t('set.restartNow') + '</button></div>';
+    }
+    return '';
+  }
+  function updateRestartBanner(){
+    var el = document.getElementById('restartBanner');
+    if (el) el.innerHTML = restartBannerHtml();
+  }
+  function updateSaveBar(){
+    var left = document.querySelector('.savebar .left');
+    var txt = document.getElementById('dirtyText');
+    if (!left || !txt) return;
+    var rn = ST && ST.status && ST.status.restartNeeded;
+    left.className = 'left' + (dirty ? ' dirty' : '');
+    var dot = left.firstChild;
+    if (dot) dot.className = 'dot ' + (dirty ? 'dirty' : (rn ? 'warn' : 'ok'));
+    txt.textContent = dirty ? t('set.dirty') : (rn ? t('set.savedRestart') : t('set.saved'));
+  }
+  async function saveSettings(){
+    try {
+      var payload = buildPayload();
+      var data = await call('saveConfig', { config: payload });
+      ST = data; dirty = false; draft = clone(ST.config);
+      if (ST.config.language) setLang(ST.config.language === 'en' ? 'en' : 'zh');
+      applyDocFont(ST.config.uiFontSize);
+      lastSig.settings = '';
+      renderSettings();
+      toast('ok', ST.status.restartNeeded ? t('set.toastSavedRestart') : t('set.toastSaved'));
+    } catch (e) { toast('error', e.message || String(e)); }
+  }
+  async function resetDefaults(){
+    var ok = await confirmDialog(t('set.reset.msg'), t('set.reset.ok'), true);
+    if (!ok) return;
+    try {
+      var data = await call('resetDefaults');
+      ST = data; dirty = false; draft = clone(ST.config);
+      if (ST.config.language) setLang(ST.config.language === 'en' ? 'en' : 'zh');
+      applyDocFont(ST.config.uiFontSize);
+      lastSig.settings = '';
+      renderSettings();
+      toast('ok', t('set.toastReset'));
+    } catch (e) { toast('error', e.message || String(e)); }
+  }
+  async function restartNow(){
+    try { var data = await call('restartServer'); ST = data; updateRestartBanner(); updateSaveBar(); toast('info', lang === 'en' ? 'Restarting model server…' : '正在重启模型服务…'); }
+    catch (e) { toast('error', e.message || String(e)); }
+  }
+  function schedulePreview(){
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePreview, 450);
+  }
+  function updatePreview(){
+    var el = document.getElementById('cmdPreview');
+    if (!el || !draft) return;
+    var payload;
+    try { payload = buildPayload(); }
+    catch (e) { el.innerHTML = '<span class="err">' + esc(t('set.previewErr', e.message)) + '</span>'; return; }
+    var myLang = lang;
+    call('previewArgs', { config: payload }).then(function(r){
+      if (lang !== myLang) return;
+      var text = r.command || '';
+      el.textContent = text;
+      el.innerHTML = esc(text).replace(/(--?[a-zA-Z][\w-]*)(?=\s|$)/g, '<b style="font-weight:600;color:var(--text)">$1</b>');
+    }).catch(function(e){
+      if (lang !== myLang) return;
+      el.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    });
+  }
+
+  document.getElementById('tab-settings').addEventListener('click', function(ev){
+    var tEl = ev.target.closest('[data-act]');
+    if (!tEl) return;
+    var act = tEl.getAttribute('data-act');
+    if (act === 'toggle') {
+      draft[tEl.getAttribute('data-key')] = !draft[tEl.getAttribute('data-key')];
+      markDirty(); lastSig.settings = ''; renderSettings();
+    } else if (act === 'seg') {
+      var sk = tEl.getAttribute('data-key');
+      var sv = tEl.getAttribute('data-val');
+      draft[sk] = sv;
+      if (sk === 'language') { setLang(sv === 'en' ? 'en' : 'zh'); applyDocFont(draft.uiFontSize); }
+      if (sk === 'uiFontSize') applyDocFont(sv);
+      markDirty(); lastSig.settings = ''; renderSettings();
+    } else if (act === 'preset') {
+      draft[tEl.getAttribute('data-key')] = tEl.getAttribute('data-val');
+      markDirty(); lastSig.settings = ''; renderSettings();
+    } else if (act === 'tab') {
+      settingsTab = tEl.getAttribute('data-tab');
+      lastSig.settings = ''; renderSettings();
+    } else if (act === 'toggleGroup') {
+      var gid = tEl.getAttribute('data-group');
+      openGroups[gid] = !isGroupOpen(gid);
+      lastSig.settings = ''; renderSettings();
+    } else if (act === 'toggleAllGroups') {
+      var td = SETTINGS_TABS.filter(function(x){ return x.id === settingsTab; })[0];
+      var mode = tEl.getAttribute('data-mode');
+      (td ? td.groups : []).forEach(function(g){ openGroups[g.id] = (mode === 'expand'); });
+      lastSig.settings = ''; renderSettings();
+    } else if (act === 'pickRuntime') {
+      call('pickRuntimeDir').then(function(r){
+        if (r && r.path) {
+          draft.runtimeDir = r.path;
+          markDirty();
+          lastSig.settings = '';
+          renderSettings();
+          if (!r.valid) toast('warn', t('runtime.invalidToast'));
+        }
+      }).catch(function(e){ toast('error', e.message || String(e)); });
+    } else if (act === 'saveConfig') { saveSettings(); }
+    else if (act === 'resetDefaults') { resetDefaults(); }
+    else if (act === 'restartNow') { restartNow(); }
+    else if (act === 'goModels') { call('showPage', { key: 'models' }).catch(function(){}); }
+    else if (act === 'quitApp') {
+      confirmDialog(t('quit.msg'), t('quit.ok'), true).then(function(ok){ if (ok) call('quitApp').catch(function(){}); });
+    }
+  });
+  document.getElementById('tab-settings').addEventListener('input', function(ev){
+    var el = ev.target;
+    var key = el.getAttribute && el.getAttribute('data-key');
+    if (!key) return;
+    if (el.tagName === 'INPUT') { draft[key] = el.value; markDirty(); }
+  });
+  document.getElementById('tab-settings').addEventListener('change', function(ev){
+    var el = ev.target;
+    var key = el.getAttribute && el.getAttribute('data-key');
+    if (!key) return;
+    if (el.tagName === 'SELECT') { draft[key] = el.value; markDirty(); }
+  });
+
+  // ============================================================
+  //  ENV
+  // ============================================================
+  function ensureEnv(){
+    if (ST && !ST.env && !envRequested) {
+      envRequested = true;
+      call('recheckEnv').then(function(s){ envRequested = false; onState(s); }).catch(function(){ envRequested = false; });
+    }
+  }
+  function renderEnvIfChanged(){
+    if (!ST) return;
+    var sig = JSON.stringify(ST.env) + '|' + ST.envProbing + '|' + lang;
+    if (lastSig.env === sig) return;
+    lastSig.env = sig;
+    renderEnv();
+  }
+  function kv(k, v, mono){ return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v' + (mono ? ' mono' : '') + '">' + v + '</span></div>'; }
+  function kvPath(k, p, kind){
+    return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v pathline"><span class="p">' + esc(p) + '</span>' +
+      (p ? '<button class="btn xs" data-act="openPath" data-kind="' + esc(kind) + '" data-path="' + esc(p) + '">' + t('btn.open') + '</button>' : '') + '</span></div>';
+  }
+  function allOk(env){ var cs = env.checks || []; for (var i = 0; i < cs.length; i++) if (cs[i].level !== 'ok') return false; return true; }
+  function renderEnv(){
+    var el = document.getElementById('tab-env');
+    var env = ST ? ST.env : null;
+    var h = '<div class="wrap">';
+    h += '<div class="page-head"><div><div class="page-title">' + t('env.title') + '</div><div class="page-sub">' + t('env.subtitle') + '</div></div>' +
+      '<div class="toolbar"><button class="btn" data-act="recheckEnv">' + t('env.recheck') + '</button><button class="btn" data-act="copyDiag">' + t('env.copyDiag') + '</button><button class="btn ghost" data-act="openPath" data-kind="logs">' + t('env.openLogs') + '</button></div></div>';
+    if (!env) {
+      h += '<div class="card"><div class="muted"><span class="spin"></span> ' + t('env.checking') + '</div></div></div>';
+      el.innerHTML = h; return;
+    }
+    h += '<div class="card"><h3>' + t('env.health') + '</h3><div class="desc">' + t(allOk(env) ? 'env.healthAll' : 'env.healthSome') + '</div><div class="checks">';
+    (env.checks || []).forEach(function(c){
+      var sym = c.level === 'ok' ? '✓' : (c.level === 'warn' ? '!' : '×');
+      var ct = (lang === 'en' && c.titleEn) ? c.titleEn : c.title;
+      var cd = (lang === 'en' && c.detailEn) ? c.detailEn : c.detail;
+      h += '<div class="check"><span class="st ' + esc(c.level) + '">' + sym + '</span><div><div class="ct">' + esc(ct) + '</div><div class="cd">' + esc(cd) + '</div></div></div>';
+    });
+    h += '</div></div>';
+
+    var sys = env.system || {};
+    var rt = env.runtime || {};
+    var ui = env.ui || {};
+    var dirs = env.dirs || {};
+    var app = (ST && ST.app) || {};
+
+    h += '<div class="grid2">';
+    h += '<div class="card"><h3>' + t('env.client') + '</h3>';
+    h += kv(t('env.version'), 'v' + esc(env.clientVersion));
+    h += kv('.NET Framework', esc(sys.dotnet || '—'));
+    h += kv('WebView2', esc(env.webview2 || t('env.notInstalled')));
+    h += kvPath(t('env.appDir'), app.appDir || dirs.appDir || '', 'app');
+    h += '</div>';
+
+    h += '<div class="card"><h3>' + t('env.runtime') + '</h3>';
+    h += kv(t('env.version'), (rt.build ? esc(rt.build) + ' · ' + esc(rt.commit) : t('env.unknown')), true);
+    h += kv(t('env.compiler'), esc(rt.compiler || '—'));
+    h += kv(t('env.keyFiles'), (rt.missingFiles && rt.missingFiles.length) ? '<span style="color:var(--danger)">' + esc(t('env.missingFiles', rt.missingFiles.join(', '))) + '</span>' : '<span style="color:var(--ok)">' + t('env.complete') + '</span>');
+    var srcTxt = dirs.runtimeSource === 'custom' ? t('env.srcCustom') : (rt.customInvalid ? t('env.srcInvalid') : t('env.srcBundled'));
+    h += kv(t('env.source'), esc(srcTxt));
+    if (dirs.runtimeConfigured && dirs.runtimeConfigured !== dirs.runtimeBin)
+      h += kv(t('env.configuredPath'), '<span class="mono" style="word-break:break-all;' + (rt.customInvalid ? 'color:var(--danger)' : '') + '">' + esc(dirs.runtimeConfigured) + '</span>');
+    h += kvPath(t('env.rtDir'), dirs.runtimeBin || '', 'runtime');
+    h += kv(t('env.ui'), (ui.exists ? (ui.buildDate ? esc(t('env.builtOn', ui.buildDate)) : t('env.ready')) + ' · ' + esc(t('env.files', ui.fileCount)) : '<span style="color:var(--danger)">' + t('env.missing') + '</span>'));
+    h += kvPath(t('env.uiDir'), dirs.runtimeUi || '', 'ui');
+    h += '</div>';
+
+    h += '<div class="card"><h3>' + t('env.hw') + '</h3>';
+    h += kv('CPU', esc(sys.cpu || '—') + (sys.logicalCpu ? ' · ' + esc(t('env.threads', sys.logicalCpu)) : ''));
+    if (sys.ramTotalGB) {
+      var ramPct = Math.max(2, Math.min(100, ((sys.ramTotalGB - sys.ramAvailGB) / sys.ramTotalGB) * 100));
+      h += kv(t('env.ram'), esc(t('env.ramKV', sys.ramTotalGB, sys.ramAvailGB))) + '<div class="bar"><i style="width:' + ramPct.toFixed(0) + '%"></i></div>';
+    }
+    var devs = env.devices || [];
+    if (devs.length) {
+      devs.forEach(function(d){
+        var usedPct = d.totalMB ? Math.max(2, Math.min(100, (1 - d.freeMB / d.totalMB) * 100)) : 0;
+        h += kv(t('env.device', d.id), esc(d.name) + ' · ' + esc(t('env.devKV', d.totalMB, d.freeMB))) + '<div class="bar"><i style="width:' + usedPct.toFixed(0) + '%"></i></div>';
+      });
+    } else h += kv(t('env.accel'), '<span style="color:var(--warn)">' + t('env.noneCpu') + '</span>');
+    var gpus = env.gpus || [];
+    if (gpus.length) gpus.forEach(function(g){ h += kv(t('env.gpuDriver'), esc(g.name) + ' · ' + esc(g.driver)); });
+    else h += kv(t('env.nvidia'), env.hasNvidiaDriver ? t('env.driverFallback') : t('env.noNvidia'));
+    (env.disks || []).forEach(function(dk){
+      var usedPct = dk.totalGB ? Math.max(2, Math.min(100, (1 - dk.freeGB / dk.totalGB) * 100)) : 0;
+      h += kv(t('env.disk', dk.name), t('env.remain', dk.freeGB) + ' / ' + dk.totalGB + ' GB') + '<div class="bar"><i style="width:' + usedPct.toFixed(0) + '%"></i></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="card"><h3>' + t('env.dirs') + '</h3>';
+    h += kv(t('env.os'), esc(sys.os || '') + ' ' + esc(sys.osVersion || '') + ' (' + esc(sys.arch || '') + ')');
+    h += kvPath(t('env.configFile'), dirs.configFile || '', '');
+    h += kvPath(t('env.dataDir'), dirs.dataDir || '', 'data');
+    h += kvPath(t('env.modelsDir'), dirs.modelsDir || '', 'models');
+    h += '</div></div>';
+
+    var mds = env.modelDirs || [];
+    h += '<div class="card"><h3>' + t('env.modelDirs') + '</h3><div class="checks">';
+    mds.forEach(function(d){
+      h += '<div class="check"><span class="st ' + (d.exists ? 'ok' : 'warn') + '">' + (d.exists ? '✓' : '!') + '</span>' +
+        '<div style="flex:1;min-width:0"><div class="ct mono" style="word-break:break-all">' + esc(d.path || d.configured) + '</div>' +
+        '<div class="cd">' + (d.exists ? t('env.dirOk') : t('env.dirMissing')) + (d.configured !== d.path ? ' · ' + esc(t('env.dirCfg', d.configured)) : '') + '</div></div>' +
+        (d.exists ? '<button class="btn xs" data-act="openPath" data-path="' + esc(d.path) + '">' + t('btn.open') + '</button>' : '') + '</div>';
+    });
+    if (!mds.length) h += '<div class="muted">' + t('env.noDirs') + '</div>';
+    h += '</div></div>';
+
+    h += '</div>';
+    el.innerHTML = h;
+  }
+
+  // ============================================================
+  //  LOGS
+  // ============================================================
+  function initLogsShell(){
+    var el = document.getElementById('tab-logs');
+    el.innerHTML = '<div class="wrap-wide" style="height:100%">' +
+      '<div class="logs-layout">' +
+        '<div class="log-list"><div class="head"><span>' + t('logs.files') + '</span><span><button class="btn xs" data-act="refreshLogs">' + t('logs.refresh') + '</button> <button class="btn xs ghost" data-act="openPath" data-kind="logs">' + t('logs.dir') + '</button></span></div><div class="log-items" id="logItems"></div></div>' +
+        '<div class="log-view"><div class="head"><span class="name" id="logName">' + t('logs.noneSelected') + '</span>' +
+          '<label class="muted small nowrap" style="display:inline-flex;align-items:center;gap:.35rem;cursor:pointer"><input type="checkbox" id="logAuto"' + (log.auto ? ' checked' : '') + '> ' + t('logs.auto') + '</label>' +
+          '<button class="btn xs" data-act="copyLog">' + t('logs.copy') + '</button><button class="btn xs" data-act="logBottom">' + t('logs.bottom') + '</button></div>' +
+          '<pre class="log-pre" id="logPre">' + esc(log.content || t('logs.hint')) + '</pre></div>' +
+      '</div></div>';
+    if (!el.getAttribute('data-init')) {
+      el.setAttribute('data-init', '1');
+      el.addEventListener('click', function(ev){
+        var it = ev.target.closest('.log-item');
+        if (it) { openLog(it.getAttribute('data-name')); return; }
+        var tEl = ev.target.closest('[data-act]');
+        if (!tEl) return;
+        var act = tEl.getAttribute('data-act');
+        if (act === 'refreshLogs') refreshLogFiles(true);
+        else if (act === 'copyLog') { if (log.content) { call('copyText', { text: log.content }).then(function(){ toast('ok', t('logs.copied')); }).catch(function(e){ toast('error', e.message); }); } }
+        else if (act === 'logBottom') { var p = document.getElementById('logPre'); if (p) p.scrollTop = p.scrollHeight; }
+        else if (act === 'openPath') { call('openPath', { kind: tEl.getAttribute('data-kind') }).catch(function(){}); }
+      });
+      el.addEventListener('change', function(ev){
+        if (ev.target && ev.target.id === 'logAuto') log.auto = ev.target.checked;
+      });
+    }
+  }
+  function refreshLogFiles(force){
+    if (!ST) return;
+    var now = Date.now();
+    if (!force && now - log.lastFilesFetch < 2500) return;
+    log.lastFilesFetch = now;
+    call('getLogs').then(function(r){
+      log.files = r.files || [];
+      var sig = JSON.stringify(log.files);
+      if (sig !== lastSig.logFiles) { lastSig.logFiles = sig; renderLogItems(); }
+      if (!log.selected && log.files.length) {
+        var cur = log.files.filter(function(f){ return f.current; })[0];
+        openLog((cur || log.files[0]).name);
+      }
+    }).catch(function(){});
+  }
+  function renderLogItems(){
+    var box = document.getElementById('logItems');
+    if (!box) return;
+    if (!log.files.length) { box.innerHTML = '<div class="muted small" style="padding:.7rem">' + t('logs.empty') + '</div>'; return; }
+    box.innerHTML = log.files.map(function(f){
+      return '<div class="log-item ' + (log.selected === f.name ? 'sel' : '') + '" data-name="' + esc(f.name) + '">' +
+        '<div class="n">' + (f.current ? '<span class="dot"></span>' : '<span class="dot gray"></span>') + esc(f.name) + '</div>' +
+        '<div class="m"><span>' + t(f.kind === 'client' ? 'logs.client' : 'logs.server') + '</span><span>' + esc(f.timeText) + '</span><span>' + esc(f.sizeText) + '</span>' + (f.current ? '<span style="color:var(--ok)">' + t('logs.current') + '</span>' : '') + '</div></div>';
+    }).join('');
+  }
+  function updateLogHeader(){
+    var el = document.getElementById('logName');
+    if (!el) return;
+    if (!log.selected) { el.textContent = t('logs.noneSelected'); return; }
+    var f = log.files.filter(function(x){ return x.name === log.selected; })[0];
+    el.innerHTML = esc(log.selected) + (f && f.current ? ' <span class="badge ok">' + t('logs.current') + '</span>' : '');
+  }
+  function openLog(name){
+    log.selected = name;
+    renderLogItems();
+    updateLogHeader();
+    fetchSelectedLog(true);
+  }
+  function fetchSelectedLog(forceScroll){
+    if (!log.selected || log.fetching) return;
+    log.fetching = true;
+    var name = log.selected;
+    call('getLog', { name: name }).then(function(r){
+      log.fetching = false;
+      if (log.selected !== name) return;
+      var pre = document.getElementById('logPre');
+      if (!pre) return;
+      var atBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+      log.content = r.content || '';
+      if (pre.textContent !== log.content) pre.textContent = log.content;
+      if (forceScroll || atBottom) pre.scrollTop = pre.scrollHeight;
+    }).catch(function(e){
+      log.fetching = false;
+      var pre = document.getElementById('logPre');
+      if (pre && log.selected === name) pre.textContent = t('logs.readFail', e.message || e);
+    });
+  }
+  function startLogTimer(){
+    stopLogTimer();
+    log.timer = setInterval(function(){
+      if (currentTab !== 'logs') return;
+      if (log.auto && log.selected) fetchSelectedLog(false);
+      refreshLogFiles(false);
+    }, 1800);
+  }
+  function stopLogTimer(){ if (log.timer) { clearInterval(log.timer); log.timer = null; } }
+
+  // ============================================================
+  //  models & env delegation
+  // ============================================================
+  document.getElementById('tab-models').addEventListener('click', function(ev){
+    var tEl = ev.target.closest('[data-act]');
+    if (!tEl) return;
+    var act = tEl.getAttribute('data-act');
+    if (act === 'refreshModels') { call('refreshModels').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
+    else if (act === 'addModelDir') { call('addModelDir').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
+    else if (act === 'removeDir') {
+      var dir = tEl.getAttribute('data-dir');
+      confirmDialog(t('models.remove.msg', dir), t('models.remove.ok'), true).then(function(ok){
+        if (!ok) return;
+        call('removeModelDir', { dir: dir }).then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); });
+      });
+    }
+    else if (act === 'startModel') {
+      var path = tEl.getAttribute('data-path');
+      tEl.disabled = true;
+      call('startModel', { path: path }).then(function(s){ onState(s); }).catch(function(e){ tEl.disabled = false; toast('error', e.message); });
+    }
+    else if (act === 'showChat') { call('showPage', { key: 'chat' }).catch(function(){}); }
+    else if (act === 'restartServer') { call('restartServer').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
+    else if (act === 'stopServerBtn') { call('stopServer').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
+    else if (act === 'openPath') { call('openPath', { kind: tEl.getAttribute('data-kind') || '', path: tEl.getAttribute('data-path') || '' }).catch(function(){}); }
+    else if (act === 'goRuntimeSettings') {
+      settingsTab = 'server'; openGroups['net'] = true;
+      window.__panel.showTab('settings');
+    }
+  });
+  document.getElementById('tab-models').addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === 'modelSearch') {
+      modelsFilter = ev.target.value;
+      var body = document.getElementById('modelsBody');
+      if (body) body.innerHTML = modelsBodyHtml();
+    }
+  });
+  document.getElementById('tab-env').addEventListener('click', function(ev){
+    var tEl = ev.target.closest('[data-act]');
+    if (!tEl) return;
+    var act = tEl.getAttribute('data-act');
+    if (act === 'recheckEnv') {
+      tEl.disabled = true; lastSig.env = '';
+      call('recheckEnv').then(function(s){ onState(s); toast('ok', t('env.recheckOk')); }).catch(function(e){ toast('error', e.message); }).then(function(){ tEl.disabled = false; });
+    }
+    else if (act === 'copyDiag') { call('copyDiagnostics').then(function(r){ toast('ok', t('env.copyOk', r.chars)); }).catch(function(e){ toast('error', e.message); }); }
+    else if (act === 'openPath') { call('openPath', { kind: tEl.getAttribute('data-kind') || '', path: tEl.getAttribute('data-path') || '' }).catch(function(){}); }
+  });
+
+  // ---------- boot ----------
+  setFaviconForTheme();
+  try { if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setFaviconForTheme); } catch(e){}
+  call('getState').then(function(s){
+    if (s && s.app && s.app.theme) applyDocTheme(s.app.theme);
+    if (s && s.config) {
+      setLang(s.config.language === 'en' ? 'en' : 'zh');
+      applyDocFont(s.config.uiFontSize);
+    }
+    onState(s);
+    showTab('models');
+  }).catch(function(e){
+    document.getElementById('tab-models').innerHTML = '<div class="wrap"><div class="banner err">' + esc(e.message) + '</div></div>';
+  });
+})();
+</script>
+</body>
+</html>
