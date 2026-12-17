@@ -1,0 +1,8 @@
+# 让 GitHub 正确统计仓库主要语言
+*.cs linguist-language=C#
+*.html linguist-language=HTML
+*.css linguist-language=CSS
+*.iss linguist-language=Inno Setup
+
+# 统一文本换行由 git 处理
+* text=auto

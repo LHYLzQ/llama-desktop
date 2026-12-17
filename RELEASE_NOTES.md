@@ -2,6 +2,12 @@
 
 Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天界面，集成模型管理、完整参数面板、环境自检、日志与可读报错。运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。
 
+## 下载前请看：该下哪个？
+
+- **第一次使用 / 电脑里没有 llama.cpp** → 下载 `LlamaDesktop-Setup-2.1.0-with-runtime.exe`（内置 CUDA 12 + CPU 运行时，安装即用）
+- **已有 llama.cpp 环境** → 下载 `LlamaDesktop-Setup-2.1.0.exe`（轻量版，需在「设置 → 服务与网络 → 运行时目录」指定 llama.cpp 目录）
+- **不想安装** → 下载对应的绿色版 zip，解压即用
+
 ## 本版亮点
 
 - **两种分发**：
@@ -19,12 +25,25 @@ Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天�
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
+| `LlamaDesktop-Setup-2.1.0-with-runtime.exe` | 约 682 MB | **完整版安装程序（含运行时，推荐新手）** |
+| `LlamaDesktop-win-x64-with-runtime.zip` | 约 745 MB | 完整版绿色包（含运行时，解压即用） |
 | `LlamaDesktop-Setup-2.1.0.exe` | 约 6 MB | 轻量版安装程序（默认文件名，需自备 llama.cpp 运行时） |
 | `LlamaDesktop-win-x64.zip` | 约 4 MB | 轻量版绿色包（默认文件名） |
-| `LlamaDesktop-Setup-2.1.0-with-runtime.exe` | 约 682 MB | 完整版安装程序（含运行时，中文向导） |
-| `LlamaDesktop-win-x64-with-runtime.zip` | 约 745 MB | 完整版绿色包（含运行时，解压即用） |
 
-安装程序均按当前用户安装，无需管理员权限；完整版与轻量版共享安装目录与卸载项，可互换安装。
+安装程序均按当前用户安装，无需管理员权限；完整版与轻量版共享安装目录与卸载项，可互换安装。安装包与绿色包内均附带 `LICENSE` 与 `THIRD-PARTY-NOTICES.txt`。
+
+### 附件校验（SHA-256）
+
+下载后可在命令提示符执行 `certutil -hashfile <文件名> SHA256`，与下列值或附件 `SHA256SUMS.txt` 比对：
+
+| 文件 | SHA-256 |
+|---|---|
+| `LlamaDesktop-Setup-2.1.0.exe` | `b3ba4a400d2a5efbe92f0afb00bac745a003e91960bccad91d2e27a2a47c377f` |
+| `LlamaDesktop-Setup-2.1.0-with-runtime.exe` | `8561a1882a5cba4224feb30f2d57bdecb15498b384eb83bfc37e21a98b3d38b2` |
+| `LlamaDesktop-win-x64.zip` | `ce97c35ae73d8166fa818d5e13ffa3d49e320434b3ee4f0bd16cb00fac4a4739` |
+| `LlamaDesktop-win-x64-with-runtime.zip` | `d34b0971d9823e4746709eed93f7afa4275c4afa2253a1222f70cf4a0ad9a82c` |
+
+程序未做代码签名，首次运行若触发 SmartScreen 请核对哈希后再选择「更多信息 → 仍要运行」。所有推理均在本机完成，无遥测或联网上报；API Key 通过环境变量 `LLAMA_API_KEY` 传给 llama-server，不出现在进程命令行中。
 
 ## 使用
 

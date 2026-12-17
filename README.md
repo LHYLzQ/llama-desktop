@@ -1,9 +1,31 @@
 # Llama 桌面客户端（Llama Desktop）
 
+[![Release](https://img.shields.io/github/v/release/LHYLzQ/llama-desktop?style=flat-square&label=release)](https://github.com/LHYLzQ/llama-desktop/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey?style=flat-square)](#)
+[![CI](https://github.com/LHYLzQ/llama-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/LHYLzQ/llama-desktop/actions/workflows/ci.yml)
+
 把 llama.cpp 打包成一个开箱即用的 Windows 桌面客户端：原生侧边导航 + 内嵌的定制版中文 llama.cpp 聊天界面，模型管理、启动参数、环境自检与日志全部集成在界面里。
 
-> 当前版本：v2.1.0（运行时基于 llama.cpp b13171，CUDA 12 + CPU 后端）
-> 提供 **轻量版**（默认文件名，约 13 MB，自定义 llama.cpp 运行时）和 **完整版（含运行时）**（文件名带 `-with-runtime`，内置约 1.4 GB 运行时，安装即用）两种分发。
+> 当前版本 **v2.1.0**，运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。支持**轻量版**（自备 llama.cpp 运行时）与**完整版（含运行时）**两种分发，界面支持简体中文 / English 与四档字号。
+
+## 下载
+
+> **该下哪个？**
+>
+> - **第一次使用 / 电脑里没有 llama.cpp**：下载 **[LlamaDesktop-Setup-2.1.0-with-runtime.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0-with-runtime.exe)**（约 682 MB，内置 CUDA 12 + CPU 运行时，安装即用）
+> - **已有 llama.cpp 环境**：下载 **[LlamaDesktop-Setup-2.1.0.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0.exe)**（约 6 MB，轻量版，需在设置里指定 llama.cpp 目录）
+> - **不想安装**：下载绿色包 [LlamaDesktop-win-x64-with-runtime.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（完整版）或 [LlamaDesktop-win-x64.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（轻量版），解压即用
+>
+> 版本与更新记录见 [Releases](https://github.com/LHYLzQ/llama-desktop/releases)。每个 Release 附带 `SHA256SUMS.txt`，可用来校验附件完整性（见 [FAQ](#常见问题faq)）；程序未签名，首次运行可能触发 SmartScreen。
+
+<p align="center">
+  <img src="docs/screenshots/chat.png" width="49%" alt="对话界面" />
+  <img src="docs/screenshots/models.png" width="49%" alt="模型库" />
+  <br />
+  <img src="docs/screenshots/settings.png" width="49%" alt="设置中心（运行时目录）" />
+  <img src="docs/screenshots/env.png" width="49%" alt="环境自检" />
+</p>
 
 ## 功能
 
@@ -24,13 +46,65 @@
 
 | | 轻量版（默认文件名） | 完整版（含运行时） |
 |---|---|---|
-| 安装程序 | `LlamaDesktop-Setup-2.1.0.exe`（约 6 MB） | `LlamaDesktop-Setup-2.1.0-with-runtime.exe`（约 682 MB） |
-| 绿色包 | `LlamaDesktop-win-x64.zip`（约 4 MB，解压约 13 MB） | `LlamaDesktop-win-x64-with-runtime.zip`（约 745 MB，解压约 1.4 GB） |
+| 安装程序 | [`LlamaDesktop-Setup-2.1.0.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0.exe)（约 6 MB） | [`LlamaDesktop-Setup-2.1.0-with-runtime.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0-with-runtime.exe)（约 682 MB） |
+| 绿色包 | [`LlamaDesktop-win-x64.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（约 4 MB，解压约 13 MB） | [`LlamaDesktop-win-x64-with-runtime.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（约 745 MB，解压约 1.4 GB） |
 | llama.cpp 运行时 | 不内置，需自行指定 | 内置 b13171（CUDA 12 + CPU 后端） |
 | 聊天界面与面板 | 自带 | 自带 |
 | 适用用户 | 已有 llama.cpp、想用最新版或其它后端 | 新手、想开箱即用 |
 
 两者共用同一安装目录和卸载项，可互换安装；聊天界面（`runtime\ui`）两份都自带。
+
+## 快速开始
+
+1. 安装或解压后运行 `LlamaDesktop.exe`（完整版已可直接使用；轻量版先看下一节配置运行时）；
+2. 在「模型」页点「添加模型文件夹…」选择存放 `.gguf` 的目录，或把模型放进 `models\` 后刷新；
+3. 在模型卡片点「加载并对话」，首次加载完成后即可开始聊天；
+4. 关闭窗口默认最小化到托盘，托盘右键「退出」真正退出并释放显存。
+
+系统要求：Windows 10 1903+ / Windows 11 x64；NVIDIA 显卡（可选，更新驱动即可，无需 CUDA Toolkit）；模型自备。
+
+## 轻量版 / 自定义运行时
+
+轻量版首次启动时「模型」页顶部会提示未找到运行时，点击「去设置运行时」→「设置 → 服务与网络 → 运行时目录」→「浏览…」选择 llama.cpp 目录即可。支持以下写法（自动识别）：
+
+- llama.cpp 的 `bin` 目录（直接包含 `llama-server.exe`）；
+- llama.cpp 解压后的根目录（自动查找其 `bin`）；
+- 源码构建目录（自动查找 `build\bin\Release` 或 `Debug`）；
+- 也可以直接填写/选择 `llama-server.exe` 路径。
+
+行为与提示：
+
+- 运行时目录留空 = 使用内置运行时；完整版留空即用内置 b13171，轻量版留空则提示缺少运行时；
+- 配置的路径无效时：完整版自动回退内置运行时并在环境页给出警告；轻量版在错误页/环境页提示「自定义运行时路径无效」；
+- 环境页会显示运行时来源（内置/自定义）、版本、路径，并运行「运行时兼容性」检查；
+- 自定义运行时建议使用 **llama.cpp b13171 或更新版本** 的官方 Windows 构建（CUDA 12 / CPU）。客户端会读取 `llama-server.exe --help`，若缺少 `-fa`、`--jinja`、`--fit`、`--reasoning-budget`、`--no-cache-prompt`、`--parallel`、`-ctk/-ctv`、`--no-kv-offload`、`-lm` 等参数会给出警告；
+- 官方构建的 DLL 组成可能与内置版不同（不一定有 `llama-server-impl.dll`、`llama-common.dll` 等），客户端只用 `llama-server.exe --version` 是否成功来判断可用性，不再逐项要求内置版 DLL 列表。
+
+## 常见问题（FAQ）
+
+**模型从哪里下载？**
+本项目不附带模型。到 [Hugging Face](https://huggingface.co/models?library=gguf) 或 [ModelScope](https://modelscope.cn) 搜索 `GGUF`，例如 `Qwen3.5-9B-Q4_K_M.gguf`、`Qwen3.5-4B-Q4_K_M.gguf`；下载单个 `.gguf` 放进 `models\`，或在「模型」页添加所在文件夹。视觉模型需要同目录的 `mmproj` 文件，客户端会自动识别。
+
+**需要多大显存 / 内存？**
+参考：4B 级 `Q4_K_M` 约 3–4 GB 显存（8K 上下文），9B 级 `Q4_K_M` 约 6–7 GB 显存（16K 上下文）。KV 缓存随上下文增长；显存不足时调小「上下文长度」「GPU 层数」，或把 KV 缓存类型 K/V 改为 `q8_0`。没有 NVIDIA 显卡时自动使用 CPU 模式（较慢但可用）。
+
+**提示"未知发布者 / Windows 已保护你的电脑"？**
+程序未做代码签名，首次运行可能触发 SmartScreen：点「更多信息」→「仍要运行」即可。
+
+**需要安装什么依赖？**
+Windows 10 1903+ / Windows 11 64 位即可。.NET Framework 4.8 与 WebView2 Runtime 一般系统自带；完整版已携带 VC++ 运行库与 CUDA 12 运行库，无需安装 CUDA Toolkit。
+
+**端口 8080 被占用怎么办？**
+客户端会自动顺延到下一个空闲端口（实际地址见聊天页/环境/日志），也可以在「设置 → 服务与网络 → 端口」修改。
+
+**模型和聊天记录存在哪？**
+模型留在你自己指定的目录，不会被复制；聊天记录保存在 WebView2 本地存储（`data\webview2`），配置在 `data\config.json`，日志在 `data\logs\`。
+
+**如何校验下载的文件是否完整？**
+每个 Release 附有 `SHA256SUMS.txt`。在 Windows 命令提示符里执行 `certutil -hashfile 文件名 SHA256`，与 `SHA256SUMS.txt` 中对应行（以及本页 Release 说明里的哈希表）比对即可；不一致时不要运行，请重新下载。
+
+**程序有联网上报吗？**
+没有遥测或联网上报；所有推理在本机完成。默认仅监听 `127.0.0.1`，只有你在设置里主动开启「局域网访问」才会监听 `0.0.0.0`。API Key 通过环境变量 `LLAMA_API_KEY` 传给 llama-server，不会出现在进程命令行或命令预览中。
 
 ## 目录结构
 
@@ -46,6 +120,8 @@ models\                     默认模型目录（不内置模型）
 data\config.json            客户端配置（JSON 明文）
 data\logs\                  客户端 / 模型服务日志
 使用说明.txt                面向使用者的说明
+LICENSE                     客户端 MIT 许可
+THIRD-PARTY-NOTICES.txt     第三方组件许可声明（llama.cpp、WebView2 等）
 ```
 
 ## 源码结构
@@ -69,77 +145,31 @@ client/LlamaDesktop/
   app.ico / app.manifest / App.config
 ```
 
-聊天界面（`runtime/ui`）是经定制的中文版 llama.cpp Web UI，其源码位于上游 `llama.cpp-b13370/ui/apps/chat`（SvelteKit，体积较大未纳入本仓库；运行时成品随 Release 包分发）。
+聊天界面（`runtime/ui`）是经定制的中文版 llama.cpp Web UI（基于上游 llama.cpp b13171 的 SvelteKit 界面），其**定制源码快照**（`apps/chat` 与依赖的 `ui/lib`，约 2.6 MB zip）见 [`ui-source/llama-chat-ui-custom-src.zip`](ui-source/llama-chat-ui-custom-src.zip)，构建说明见 [`ui-source/README.md`](ui-source/README.md)。
 
-其他文件：`README.md`、`使用说明.txt`、`RELEASE_NOTES.md`、`LICENSE`（MIT）、`installer.iss`（完整版安装脚本）、`installer-lite.iss`（轻量版安装脚本）、`.gitignore`。
-
-## 快速开始（预编译包）
-
-从 GitHub Releases 下载并安装 `LlamaDesktop-Setup-2.1.0.exe`（轻量版，需自备 llama.cpp 运行时）或 `LlamaDesktop-Setup-2.1.0-with-runtime.exe`（完整版，含运行时）；也可下载对应绿色版 zip 解压即用。
-
-1. 运行 `LlamaDesktop.exe`；「模型」页添加模型文件夹（或把 `.gguf` 放入 `models\`）→ 刷新；
-2. 在模型卡片上点「加载并对话」；
-3. 关闭窗口默认最小化到托盘，托盘右键「退出」才真正退出并释放显存。
-
-系统要求：Windows 10 1903+ / Windows 11 x64；NVIDIA 显卡（可选，更新驱动即可，无需 CUDA Toolkit）；模型自备。
-
-## 轻量版 / 自定义运行时
-
-轻量版首次启动时「模型」页顶部会提示未找到运行时，点击「去设置运行时」→「设置 → 服务与网络 → 运行时目录」→「浏览…」选择 llama.cpp 目录即可。支持以下写法（自动识别）：
-
-- llama.cpp 的 `bin` 目录（直接包含 `llama-server.exe`）；
-- llama.cpp 解压后的根目录（自动查找其 `bin`）；
-- 源码构建目录（自动查找 `build\bin\Release` 或 `Debug`）；
-- 也可以直接填写/选择 `llama-server.exe` 路径。
-
-行为与提示：
-
-- 运行时目录留空 = 使用内置运行时；完整版留空即用内置 b13171，轻量版留空则提示缺少运行时；
-- 配置的路径无效时：完整版自动回退内置运行时并在环境页给出警告；轻量版在错误页/环境页提示「自定义运行时路径无效」；
-- 环境页会显示运行时来源（内置/自定义）、版本、路径，并运行「运行时兼容性」检查；
-- 自定义运行时建议使用 **llama.cpp b13171 或更新版本** 的官方 Windows 构建（CUDA 12 / CPU）。客户端会读取 `llama-server.exe --help`，若缺少 `-fa`、`--jinja`、`--fit`、`--reasoning-budget`、`--no-cache-prompt`、`--parallel`、`-ctk/-ctv`、`--no-kv-offload`、`-lm` 等参数会给出警告；
-- 官方构建的 DLL 组成可能与内置版不同（不一定有 `llama-server-impl.dll`、`llama-common.dll` 等），客户端只用 `llama-server.exe --version` 是否成功来判断可用性，不再逐项要求内置版 DLL 列表。
+其他文件：`README.md`、`使用说明.txt`、`RELEASE_NOTES.md`、`LICENSE`、`THIRD-PARTY-NOTICES.txt`、`installer.iss`（完整版安装脚本）、`installer-lite.iss`（轻量版安装脚本）、`.gitattributes`、`.gitignore`、`docs/screenshots/`、`ui-source/`、`scripts/check-panel.js`、`.github/workflows/ci.yml`、`CONTRIBUTING.md`。
 
 ## 从源码构建客户端
 
-需要 .NET 8 SDK（只用于编译 net48 目标，运行不需要 .NET 8）。
+需要 .NET 8 SDK（只用于编译 net48 目标，运行不需要 .NET 8；首次还原 WebView2 NuGet 包需要联网）。
 
-```powershell
-cd client\LlamaDesktop
-dotnet build -c Release -o ..\..\build
+```bash
+cd client/LlamaDesktop
+dotnet build -c Release -o ../../build
 ```
 
-把 `build\LlamaDesktop.exe`、`LlamaDesktop.exe.config`、`Microsoft.Web.WebView2.*.dll`、`WebView2Loader.dll`、`panel\` 复制到运行目录（与 `runtime\` 同级）。`runtime\ui` 可复用 Release 压缩包里的文件；`runtime\bin` 可从完整版压缩包获取，或使用轻量版 + 自定义运行时。
+把 `build\LlamaDesktop.exe`、`LlamaDesktop.exe.config`、`Microsoft.Web.WebView2.*.dll`、`WebView2Loader.dll`、`panel\` 复制到运行目录（与 `runtime\` 同级）。`runtime\ui` 可复用 Release 压缩包里的文件；`runtime\bin` 从完整版压缩包（`LlamaDesktop-win-x64-with-runtime.zip`）中获取，或使用轻量版 + 自定义运行时。
 
 ## 安装程序（Inno Setup）
 
-仓库附带两个 Inno Setup 6/7 脚本，已用 Inno Setup 7 编译通过：
+仓库附带两个 Inno Setup 6/7 脚本，已用 Inno Setup 7 编译通过。安装 Inno Setup 后，在其安装目录执行 `ISCC.exe`（或写完整路径）：
 
-```powershell
-& "D:\InnoSetup\ISCC.exe" installer-lite.iss  # 轻量版 → dist\installer\LlamaDesktop-Setup-2.1.0.exe（约 6 MB，默认名）
-& "D:\InnoSetup\ISCC.exe" installer.iss       # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe（约 682 MB）
+```bash
+ISCC.exe installer-lite.iss   # 轻量版 → dist\installer\LlamaDesktop-Setup-2.1.0.exe（约 6 MB，默认名）
+ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe（约 682 MB）
 ```
 
-均为中文安装向导、按当前用户安装（无需管理员权限），默认安装到 `{autopf}\LlamaDesktop`（可在向导中改成例如 `D:\LlamaDesktop`），创建开始菜单与可选桌面快捷方式并带卸载程序。纯绿色免安装仍可直接用 zip。
-
-## 发布到 GitHub
-
-预编译包约 745 MB，GitHub 仓库不适合直接提交二进制；推荐「源码进仓库，安装包/压缩包发 Release」：
-
-1. 在 GitHub 右上角 **+ → New repository** 新建空仓库（例如 `llama-desktop`），不要勾选 Add README / .gitignore / license。
-2. 本地提交并推送：
-   ```bash
-   git remote add origin https://github.com/<你的用户名>/llama-desktop.git
-   git branch -M main
-   git push -u origin main
-   ```
-   首次 push 会弹出登录窗口（浏览器授权）或要求填写 GitHub 用户名 + Personal Access Token（GitHub **Settings → Developer settings → Personal access tokens → Tokens (classic)**，勾选 `repo`）。若报 `CRYPT_E_NO_REVOCATION_CHECK`，先执行 `git config --global http.schannelCheckRevoke false`。
-3. 创建 Release 并上传产物：**Releases → Draft a new release**，tag 填 `v2.1.0`，标题 `v2.1.0`，正文粘贴 `RELEASE_NOTES.md` 内容；把 `dist\LlamaDesktop-Setup-2.1.0.exe`、`dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe`、`dist\LlamaDesktop-win-x64.zip`、`dist\LlamaDesktop-win-x64-with-runtime.zip` 拖入附件区，点 **Publish release**。
-   或使用 GitHub CLI：
-   ```bash
-   gh release create v2.1.0 dist/installer/LlamaDesktop-Setup-2.1.0.exe dist/installer/LlamaDesktop-Setup-2.1.0-with-runtime.exe dist/LlamaDesktop-win-x64.zip dist/LlamaDesktop-win-x64-with-runtime.zip --title "v2.1.0" --notes-file RELEASE_NOTES.md
-   ```
-4. 说明：单个 Release 附件上限 2 GB；仓库只放源码（约 600 KB），`.gitignore` 已排除 `dist/`、`runtime/`、`models/`、`*.gguf`、`llama.cpp-b13370/` 等大文件；请在 About 填写简介并添加 `llama-cpp`、`windows`、`winforms`、`local-llm` 等 topics。
+均为中文安装向导、按当前用户安装（无需管理员权限），默认安装到 `{autopf}\LlamaDesktop`（可在向导中改成例如 `D:\LlamaDesktop`），创建开始菜单与可选桌面快捷方式并带卸载程序。绿色免安装可直接用 zip。
 
 ## 配置说明
 
@@ -175,8 +205,22 @@ dotnet build -c Release -o ..\..\build
 - WebView2 沙箱在本机受限时客户端会自动降级 `--no-sandbox` 重试（`data\logs\client.log` 有记录）；
 - 无 NVIDIA 显卡或驱动时自动按 CPU 模式启动。
 
+## 隐私与安全
+
+- 所有推理均在本机完成，客户端没有遥测或联网上报；默认只监听 `127.0.0.1`，仅在主动开启「局域网访问」时监听 `0.0.0.0`。
+- API Key 通过环境变量 `LLAMA_API_KEY` 传递给 llama-server，不写入命令行参数，因此不会出现在进程列表与设置页的命令预览中。
+- 程序未做代码签名，Release 提供 `SHA256SUMS.txt` 供校验；企业或大范围分发建议使用自己的代码签名证书重新签名。
+
+## 已知限制
+
+- 仅支持 Windows 10 1903+ / Windows 11 x64，依赖 .NET Framework 4.8 与 WebView2 Runtime；暂无 macOS / Linux 版本。
+- 打包的第四方运行时固定为 llama.cpp b13171（CUDA 12 + CPU）；需要更新版本或其它加速后端时请使用轻量版并指定自定义运行时。
+- 程序的自动化测试目前仅覆盖面板脚本语法、README 截图完整性与客户端编译（CI）；模型加载与 GUI 交互仍以手动冒烟测试为准。
+
 ## 致谢与许可
 
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)（MIT）——运行时 `llama-server` 与聊天界面原型；
 - Microsoft Edge WebView2 组件（随客户端分发须遵守其许可条款）；
-- 本客户端为个人整合项目，代码采用 MIT（见 `LICENSE`），模型版权与许可证由模型提供方决定。
+- 本客户端代码采用 MIT（见 [`LICENSE`](LICENSE)）；分发包含的第三方组件许可全文见 [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)；模型版权与许可证由模型提供方决定。
+
+参与开发、重新打包与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。

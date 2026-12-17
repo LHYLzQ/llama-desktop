@@ -1,8 +1,5 @@
 # 构建产物（源码仓库不提交）
-dist/LlamaDesktop/
-dist/LlamaDesktop-lite/
-dist/*.zip
-dist/installer/
+dist/
 
 # 客户端构建中间文件
 client/LlamaDesktop/bin/
