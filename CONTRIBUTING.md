@@ -49,11 +49,11 @@ python scripts/release.py --skip-installers  # 机器上没有 Inno Setup 时跳
 
 1. 提交本次改动并推送 `main`。
 2. 打开仓库 **Releases → Draft a new release**：
-   - 选择或新建 tag（例如 `v2.1.0`），标题同名；
+   - 选择或新建 tag（例如 `v2.2.0`），标题同名；
    - 正文粘贴 `RELEASE_NOTES.md` 的内容；
    - 上传 5 个附件：
-     - `dist\installer\LlamaDesktop-Setup-2.1.0.exe`
-     - `dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe`
+     - `dist\installer\LlamaDesktop-Setup-2.2.0.exe`
+     - `dist\installer\LlamaDesktop-Setup-2.2.0-with-runtime.exe`
      - `dist\LlamaDesktop-win-x64.zip`
      - `dist\LlamaDesktop-win-x64-with-runtime.zip`
      - `dist\SHA256SUMS.txt`（由 `scripts/release.py` 生成，Release 正文的哈希表也会自动同步）

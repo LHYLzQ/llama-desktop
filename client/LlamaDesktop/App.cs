@@ -22,6 +22,7 @@ namespace LlamaDesktop
         private readonly Mutex _mutex;
         private readonly EventWaitHandle _showEvent;
         private readonly ServerManager _server;
+        private readonly ModelDownloader _downloader = new ModelDownloader();
         private MainForm _main;
         private NotifyIcon _tray;
         private bool _balloonShown;
@@ -77,6 +78,8 @@ namespace LlamaDesktop
             Theme.FontScale = Config.UiFontSize / 14f;
 
             _server = new ServerManager();
+            _downloader.Changed += () => { try { if (_main != null) _main.PostDownloads(_downloader.Snapshot()); } catch { } };
+            _downloader.Completed += OnDownloadCompleted;
             RescanModels();
 
             _main = new MainForm(this);
@@ -449,6 +452,7 @@ namespace LlamaDesktop
 
             st["env"] = _env;
             st["envProbing"] = _envProbing;
+            st["downloads"] = _downloader.Snapshot();
 
             var app = new Dictionary<string, object>();
             app["version"] = EnvProbe.ClientVersion;
@@ -482,6 +486,46 @@ namespace LlamaDesktop
             d["canRetryCpu"] = r.CanRetryCpu;
             d["kind"] = r.Kind;
             return d;
+        }
+
+        private void OnDownloadCompleted(DownloadItem it)
+        {
+            string dir = null;
+            try { dir = Path.GetDirectoryName(it.SavePath); } catch { }
+            InvokeUi(() =>
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(dir))
+                    {
+                        string resolvedDir = null;
+                        try { resolvedDir = Path.GetFullPath(dir).TrimEnd('\\', '/'); } catch { }
+                        bool known = false;
+                        if (resolvedDir != null)
+                        {
+                            foreach (string d in Config.ModelDirs)
+                            {
+                                try
+                                {
+                                    string rp = AppPaths.Resolve(d);
+                                    if (rp != null && string.Equals(Path.GetFullPath(rp).TrimEnd('\\', '/'), resolvedDir, StringComparison.OrdinalIgnoreCase)) { known = true; break; }
+                                }
+                                catch { }
+                            }
+                        }
+                        if (!known && resolvedDir != null)
+                        {
+                            Config.ModelDirs.Add(resolvedDir);
+                            Config.Save(AppPaths.ConfigPath);
+                        }
+                    }
+                    RescanModels();
+                    _env = null;
+                    Publish();
+                    _main.PostToast("ok", L.IsEn ? ("Download complete: " + it.FileName) : ("下载完成：" + it.FileName));
+                }
+                catch { }
+            });
         }
 
         private void Publish()
@@ -658,6 +702,60 @@ namespace LlamaDesktop
                             return pr;
                         }
                     }
+
+                case "getDownloads":
+                    {
+                        var r = new Dictionary<string, object>();
+                        r["items"] = _downloader.Snapshot();
+                        return r;
+                    }
+
+                case "downloadSearch":
+                    {
+                        var items = await _downloader.SearchAsync(JsonUtil.Str(args, "query"));
+                        var r = new Dictionary<string, object>();
+                        r["items"] = items;
+                        return r;
+                    }
+
+                case "downloadList":
+                    {
+                        string source = JsonUtil.Str(args, "source", ModelDownloader.SourceModelScope);
+                        string repo = JsonUtil.Str(args, "repo");
+                        var files = await _downloader.ListFilesAsync(source, repo);
+                        var r = new Dictionary<string, object>();
+                        r["source"] = ModelDownloader.NormalizeSource(source);
+                        r["repo"] = ModelDownloader.NormalizeRepo(ModelDownloader.NormalizeSource(source), repo);
+                        r["files"] = files;
+                        return r;
+                    }
+
+                case "downloadStart":
+                    {
+                        string source = JsonUtil.Str(args, "source", ModelDownloader.SourceModelScope);
+                        string repo = JsonUtil.Str(args, "repo");
+                        string path = JsonUtil.Str(args, "path");
+                        string dir = JsonUtil.Str(args, "dir");
+                        long total = 0;
+                        object tv;
+                        if (args.TryGetValue("total", out tv) && tv != null) long.TryParse(Convert.ToString(tv), out total);
+                        var item = _downloader.Start(source, repo, path, total, dir);
+                        var r = new Dictionary<string, object>();
+                        r["item"] = item;
+                        return r;
+                    }
+
+                case "downloadCancel":
+                    _downloader.Cancel(JsonUtil.Str(args, "id"));
+                    return new Dictionary<string, object>();
+
+                case "downloadRetry":
+                    _downloader.Retry(JsonUtil.Str(args, "id"));
+                    return new Dictionary<string, object>();
+
+                case "downloadRemove":
+                    _downloader.Remove(JsonUtil.Str(args, "id"));
+                    return new Dictionary<string, object>();
 
                 case "openPath":
                     {

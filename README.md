@@ -7,14 +7,14 @@
 
 把 llama.cpp 打包成一个开箱即用的 Windows 桌面客户端：原生侧边导航 + 内嵌的定制版中文 llama.cpp 聊天界面，模型管理、启动参数、环境自检与日志全部集成在界面里。
 
-> 当前版本 **v2.1.0**，运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。支持**轻量版**（自备 llama.cpp 运行时）与**完整版（含运行时）**两种分发，界面支持简体中文 / English 与四档字号。
+> 当前版本 **v2.2.0**，运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。支持**轻量版**（自备 llama.cpp 运行时）与**完整版（含运行时）**两种分发；**内置 GGUF 模型下载器**（ModelScope 国内直连 + hf-mirror 镜像，断点续传）；界面支持简体中文 / English 与四档字号。
 
 ## 下载
 
 > **该下哪个？**
 >
-> - **第一次使用 / 电脑里没有 llama.cpp**：下载 **[LlamaDesktop-Setup-2.1.0-with-runtime.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0-with-runtime.exe)**（约 682 MB，内置 CUDA 12 + CPU 运行时，安装即用）
-> - **已有 llama.cpp 环境**：下载 **[LlamaDesktop-Setup-2.1.0.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0.exe)**（约 6 MB，轻量版，需在设置里指定 llama.cpp 目录）
+> - **第一次使用 / 电脑里没有 llama.cpp**：下载 **[LlamaDesktop-Setup-2.2.0-with-runtime.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0-with-runtime.exe)**（约 682 MB，内置 CUDA 12 + CPU 运行时，安装即用）
+> - **已有 llama.cpp 环境**：下载 **[LlamaDesktop-Setup-2.2.0.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0.exe)**（约 6 MB，轻量版，需在设置里指定 llama.cpp 目录）
 > - **不想安装**：下载绿色包 [LlamaDesktop-win-x64-with-runtime.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（完整版）或 [LlamaDesktop-win-x64.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（轻量版），解压即用
 >
 > 版本与更新记录见 [Releases](https://github.com/LHYLzQ/llama-desktop/releases)。每个 Release 附带 `SHA256SUMS.txt`，可用来校验附件完整性（见 [FAQ](#常见问题faq)）；程序未签名，首次运行可能触发 SmartScreen。
@@ -25,12 +25,15 @@
   <br />
   <img src="docs/screenshots/settings.png" width="49%" alt="设置中心（运行时目录）" />
   <img src="docs/screenshots/env.png" width="49%" alt="环境自检" />
+  <br />
+  <img src="docs/screenshots/download.png" width="49%" alt="模型下载器（ModelScope / hf-mirror）" />
 </p>
 
 ## 功能
 
 - **对话**：内嵌定制版 llama.cpp 中文界面（独立于客户端更新）；空闲引导页、加载进度（可取消）、可读错误页（原因归类 + 修复建议 + 原始日志）。
 - **模型库**：自动扫描模型目录与子文件夹，识别量化类型（Q4_K_M 等）与同目录视觉投影 `mmproj`，支持搜索、多目录管理、一键加载/切换/停止、打开所在文件夹。
+- **模型下载器**（v2.2.0 新增）：在客户端内直接下载 GGUF —— **ModelScope（国内直连，内置 Qwen3 0.6B–32B 等精选仓库）** 与 **hf-mirror（Hugging Face 国内镜像，支持搜索）** 两种来源；自动列出各量化版本及大小并推荐 `Q4_K_M`、识别 `mmproj`；支持**断点续传**（网络中断后重试从断点继续）、进度/速度/剩余时间显示、取消清理、磁盘空间预检；完成后自动加入模型库。
 - **设置**（选项卡 + 可折叠分组）：
   - 模型与推理：上下文、GPU 层数、并行槽位、Flash Attention、思考模式/预算、Jinja、自动 mmproj、提示词缓存
   - 采样参数：温度、Top-P/Top-K/Min-P、重复/存在/频率惩罚、随机种子、最大生成长度
@@ -40,13 +43,14 @@
   - 实时「启动命令预览」，保存后若需重启会提示并可一键重启服务
 - **环境自检**：llama.cpp 版本与关键文件、运行时来源（内置/自定义）、**启动参数兼容性检查**、定制 UI 版本、.NET / WebView2、CUDA 设备与可用显存、NVIDIA 驱动、CPU / 内存 / 磁盘、模型目录；支持重新检测与复制诊断信息。
 - **日志**：在线查看客户端与模型服务日志，自动刷新。
+- **无遥测**：只有在你点击「查看文件 / 搜索 / 下载模型」时才会访问 modelscope.cn 或 hf-mirror.com 及其 CDN。
 - **原生外壳**：左侧导航栏（llama 闪电 logo）、运行状态、系统托盘、单实例、关闭到托盘、Job Object 防止服务残留；深色/浅色跟随系统，与面板黑白灰风格一致。
 
 ## 两个版本
 
 | | 轻量版（默认文件名） | 完整版（含运行时） |
 |---|---|---|
-| 安装程序 | [`LlamaDesktop-Setup-2.1.0.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0.exe)（约 6 MB） | [`LlamaDesktop-Setup-2.1.0-with-runtime.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.1.0-with-runtime.exe)（约 682 MB） |
+| 安装程序 | [`LlamaDesktop-Setup-2.2.0.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0.exe)（约 6 MB） | [`LlamaDesktop-Setup-2.2.0-with-runtime.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0-with-runtime.exe)（约 682 MB） |
 | 绿色包 | [`LlamaDesktop-win-x64.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（约 4 MB，解压约 13 MB） | [`LlamaDesktop-win-x64-with-runtime.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（约 745 MB，解压约 1.4 GB） |
 | llama.cpp 运行时 | 不内置，需自行指定 | 内置 b13171（CUDA 12 + CPU 后端） |
 | 聊天界面与面板 | 自带 | 自带 |
@@ -57,7 +61,7 @@
 ## 快速开始
 
 1. 安装或解压后运行 `LlamaDesktop.exe`（完整版已可直接使用；轻量版先看下一节配置运行时）；
-2. 在「模型」页点「添加模型文件夹…」选择存放 `.gguf` 的目录，或把模型放进 `models\` 后刷新；
+2. 在「模型」页点「↓ 下载模型」从 ModelScope / hf-mirror 直接下载（推荐新手），或点「添加模型文件夹…」选择已有 `.gguf` 目录；
 3. 在模型卡片点「加载并对话」，首次加载完成后即可开始聊天；
 4. 关闭窗口默认最小化到托盘，托盘右键「退出」真正退出并释放显存。
 
@@ -83,7 +87,9 @@
 ## 常见问题（FAQ）
 
 **模型从哪里下载？**
-本项目不附带模型。到 [Hugging Face](https://huggingface.co/models?library=gguf) 或 [ModelScope](https://modelscope.cn) 搜索 `GGUF`，例如 `Qwen3.5-9B-Q4_K_M.gguf`、`Qwen3.5-4B-Q4_K_M.gguf`；下载单个 `.gguf` 放进 `models\`，或在「模型」页添加所在文件夹。视觉模型需要同目录的 `mmproj` 文件，客户端会自动识别。
+从 v2.2.0 起客户端内置了下载器：在「模型」页点「↓ 下载模型」，首选 **ModelScope（国内推荐）** 点选推荐仓库（Qwen3 0.6B / 1.7B / 4B / 8B / 14B / 30B-A3B / 32B、Qwen2.5-7B 等），或切换到 **HF 镜像（hf-mirror）** 搜索；选中量化文件（默认推荐 `Q4_K_M`）后「开始下载」即可，下载完成自动出现在模型库。也支持手动粘贴模型链接 / 输入 `组织/模型名`。
+
+也可以手动到 [ModelScope](https://modelscope.cn) 或 [Hugging Face](https://huggingface.co/models?library=gguf) 搜索 `GGUF` 并下载单个 `.gguf` 放进 `models\` 或任意目录后添加文件夹。视觉（VL）模型需要主模型与同目录的 `mmproj` 文件，客户端会自动识别，下载器也允许分别下载两个文件。
 
 **需要多大显存 / 内存？**
 参考：4B 级 `Q4_K_M` 约 3–4 GB 显存（8K 上下文），9B 级 `Q4_K_M` 约 6–7 GB 显存（16K 上下文）。KV 缓存随上下文增长；显存不足时调小「上下文长度」「GPU 层数」，或把 KV 缓存类型 K/V 改为 `q8_0`。没有 NVIDIA 显卡时自动使用 CPU 模式（较慢但可用）。
@@ -139,6 +145,7 @@ client/LlamaDesktop/
   ErrorDiagnosis.cs     失败归因（运行时缺失/显存/模型/CUDA/端口/参数/运行库…）与修复建议
   SysInfo.cs            环境探测（运行时、参数兼容性、GPU、驱动、CPU/内存/磁盘、WebView2、UI）
   ModelScanner.cs       扫描 .gguf、量化类型、mmproj 匹配
+  ModelDownloader.cs    GGUF 下载器（ModelScope / hf-mirror：列表、搜索、断点续传、进度与错误处理）
   Theme.cs / UiControls.cs / Localization.cs / JsonUtil.cs  主题、自绘控件、中英双语、JSON
   panel/index.html      管理面板（模型库 / 设置 / 环境 / 日志；原生与页面通过 postMessage 桥接）
   panel/favicon*.svg    llama 官方闪电图标
@@ -165,8 +172,8 @@ dotnet build -c Release -o ../../build
 仓库附带两个 Inno Setup 6/7 脚本，已用 Inno Setup 7 编译通过。安装 Inno Setup 后，在其安装目录执行 `ISCC.exe`（或写完整路径）：
 
 ```bash
-ISCC.exe installer-lite.iss   # 轻量版 → dist\installer\LlamaDesktop-Setup-2.1.0.exe（约 6 MB，默认名）
-ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.1.0-with-runtime.exe（约 682 MB）
+ISCC.exe installer-lite.iss   # 轻量版 → dist\installer\LlamaDesktop-Setup-2.2.0.exe（约 6 MB，默认名）
+ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.2.0-with-runtime.exe（约 682 MB）
 ```
 
 均为中文安装向导、按当前用户安装（无需管理员权限），默认安装到 `{autopf}\LlamaDesktop`（可在向导中改成例如 `D:\LlamaDesktop`），创建开始菜单与可选桌面快捷方式并带卸载程序。绿色免安装可直接用 zip。
@@ -190,6 +197,7 @@ ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\Ll
 ## 兼容性说明
 
 - 完整版内置运行时为 llama.cpp b13171（commit 88405c1af），已在 Windows 10 x64、RTX 2080（驱动 621.24）实测：CUDA 加载与流式对话正常；环境页检测全部通过。
+- 模型下载器已在 Windows 10 x64 实测：ModelScope 列表/下载约 11–12 MB/s（610 MB 的 Qwen3-0.6B 含预置分片续传完成，下载完成后自动加入模型库）；hf-mirror 搜索/下载约 10 MB/s；取消下载会清理 `.part` 临时文件；无效模型 ID 给出中文提示。
 - 轻量版已实测两种场景：
   1. 未配置运行时：模型页提示 + 错误页给出「缺少 llama.cpp 运行时（轻量版）」与修复建议；
   2. 指定自定义运行时 `D:\llama_cpp\win-x64\bin`（b13171）：环境页显示「自定义运行时」且兼容性检查通过，成功加载 MiniCPM5-2B 并完成推理（服务进程确认来自该目录）。
@@ -215,7 +223,8 @@ ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\Ll
 
 - 仅支持 Windows 10 1903+ / Windows 11 x64，依赖 .NET Framework 4.8 与 WebView2 Runtime；暂无 macOS / Linux 版本。
 - 打包的第四方运行时固定为 llama.cpp b13171（CUDA 12 + CPU）；需要更新版本或其它加速后端时请使用轻量版并指定自定义运行时。
-- 程序的自动化测试目前覆盖面板脚本语法、README 截图完整性、客户端编译，以及配置校验/运行时路径解析/参数拼装/端口分配等核心逻辑（见 `tests/`）；模型加载与 GUI 交互仍以手动冒烟测试为准。
+- 程序的自动化测试目前覆盖面板脚本语法、README 截图完整性、客户端编译，以及配置校验/运行时路径解析/参数拼装/端口分配/下载地址解析等核心逻辑（见 `tests/`）；模型加载与 GUI 交互仍以手动冒烟测试为准。
+- 模型下载器的 ModelScope 搜索接口需要登录，因此客户端内置精选推荐列表 + 手动输入模型 ID/链接；hf-mirror 支持匿名搜索。下载源可用性受网络环境影响，两个源可互为备用。
 
 ## 致谢与许可
 

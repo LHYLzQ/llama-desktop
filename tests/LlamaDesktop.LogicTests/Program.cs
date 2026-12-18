@@ -63,6 +63,7 @@ namespace LlamaDesktop.Tests
             TestRuntimePathResolution();
             TestBuildArguments();
             TestPorts();
+            TestDownloader();
             Console.WriteLine();
             Console.WriteLine("Result: {0} passed, {1} failed", _pass, _fail);
             return _fail == 0 ? 0 : 1;
@@ -234,6 +235,42 @@ namespace LlamaDesktop.Tests
             {
                 probe.Stop();
             }
+        }
+
+        // ---------------- 模型下载器 ----------------
+
+        private static void TestDownloader()
+        {
+            Check(ModelDownloader.NormalizeSource("hf-mirror") == "hf-mirror" && ModelDownloader.NormalizeSource("weird") == "modelscope",
+                "下载器：来源归一化");
+
+            Check(ModelDownloader.NormalizeRepo("modelscope", "Qwen/Qwen3-8B-GGUF") == "Qwen/Qwen3-8B-GGUF", "下载器：owner/name 原样通过");
+            Check(ModelDownloader.NormalizeRepo("modelscope", "https://www.modelscope.cn/models/Qwen/Qwen3-8B-GGUF") == "Qwen/Qwen3-8B-GGUF",
+                "下载器：ModelScope 页面链接归一化");
+            Check(ModelDownloader.NormalizeRepo("hf-mirror", "https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/tree/main") == "Qwen/Qwen3-8B-GGUF",
+                "下载器：hf-mirror 链接归一化");
+            CheckThrows<CommandException>(() => ModelDownloader.NormalizeRepo("modelscope", "not a repo"), "下载器：拒绝非法模型 ID");
+            CheckThrows<CommandException>(() => ModelDownloader.NormalizeRepo("modelscope", "   "), "下载器：拒绝空输入");
+
+            string msList = ModelDownloader.BuildListUrl("modelscope", "Qwen/Qwen3-8B-GGUF");
+            Check(msList.Contains("www.modelscope.cn/api/v1/models/Qwen/Qwen3-8B-GGUF/repo/files"), "下载器：ModelScope 文件列表地址");
+            string hfList = ModelDownloader.BuildListUrl("hf-mirror", "Qwen/Qwen3-8B-GGUF");
+            Check(hfList.Contains("hf-mirror.com/api/models/Qwen/Qwen3-8B-GGUF?blobs=true"), "下载器：hf-mirror 文件列表地址");
+
+            string msUrl = ModelDownloader.BuildResolveUrl("modelscope", "Qwen/Qwen3-8B-GGUF", "Qwen3-8B-Q4_K_M.gguf");
+            Check(msUrl == "https://www.modelscope.cn/models/Qwen/Qwen3-8B-GGUF/resolve/master/Qwen3-8B-Q4_K_M.gguf", "下载器：ModelScope 下载地址");
+            string hfUrl = ModelDownloader.BuildResolveUrl("hf-mirror", "Qwen/Qwen3-8B-GGUF", "Qwen3-8B-Q4_K_M.gguf");
+            Check(hfUrl == "https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf", "下载器：hf-mirror 下载地址");
+            string sub = ModelDownloader.BuildResolveUrl("modelscope", "org/repo", "sub dir/model v2.gguf");
+            Check(sub.EndsWith("/resolve/master/sub%20dir/model%20v2.gguf"), "下载器：路径分段 URL 编码");
+            CheckThrows<CommandException>(() => ModelDownloader.BuildResolveUrl("modelscope", "org/repo", "../secret.gguf"), "下载器：拒绝路径穿越");
+
+            string su = ModelDownloader.BuildSearchUrl("Qwen3 8B");
+            Check(su.Contains("hf-mirror.com/api/models?search=Qwen3%208B") && su.Contains("filter=gguf"), "下载器：hf-mirror 搜索地址");
+            CheckThrows<CommandException>(() => ModelDownloader.BuildSearchUrl("  "), "下载器：拒绝空搜索词");
+
+            Check(ModelDownloader.FormatBytes(0) == "0 B" && ModelDownloader.FormatBytes(1024) == "1 KB" && ModelDownloader.FormatBytes(5027783488).EndsWith("GB"),
+                "下载器：字节大小格式化");
         }
     }
 }

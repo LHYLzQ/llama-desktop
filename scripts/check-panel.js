@@ -18,7 +18,7 @@ try {
 console.log('panel JS syntax OK');
 
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-const shots = ['docs/screenshots/chat.png', 'docs/screenshots/models.png', 'docs/screenshots/settings.png', 'docs/screenshots/env.png'];
+const shots = ['docs/screenshots/chat.png', 'docs/screenshots/models.png', 'docs/screenshots/settings.png', 'docs/screenshots/env.png', 'docs/screenshots/download.png'];
 for (const s of shots) {
   if (!readme.includes(s)) fail('README does not reference ' + s);
   if (!fs.existsSync(path.join(root, s))) fail('missing screenshot ' + s);

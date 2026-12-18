@@ -213,6 +213,41 @@
   .spin{width:.85rem;height:.85rem;border:2px solid var(--line);border-top-color:var(--text);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
   @keyframes sp{to{transform:rotate(360deg)}}
   input[type=checkbox]{accent-color:var(--text)}
+
+  /* ---- model downloader ---- */
+  .dl-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300}
+  .dl-overlay.hidden{display:none}
+  .dl-box{width:800px;max-width:94vw;max-height:90vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:.95rem;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
+  .dl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.95rem 1.2rem .8rem;border-bottom:1px solid var(--line-soft);background:var(--surface)}
+  .dl-title{font-size:1.08rem;font-weight:700}
+  .dl-sub{color:var(--sub);font-size:.82rem;margin-top:.2rem;line-height:1.5}
+  .dl-body{padding:.95rem 1.2rem 1.2rem;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem}
+  .dl-meta{color:var(--sub);font-size:.8rem;line-height:1.55}
+  .dl-section-title{font-size:.86rem;font-weight:700;margin-top:.2rem}
+  .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:.6rem}
+  .dl-card{border:1px solid var(--line-soft);background:var(--surface);border-radius:.75rem;padding:.65rem .75rem;cursor:pointer;display:flex;flex-direction:column;gap:.25rem;transition:border-color .12s,background .12s}
+  .dl-card:hover{border-color:var(--line);background:var(--hover)}
+  .dl-cname{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dl-repo{font-family:ui-monospace,Consolas,monospace;font-size:.72rem;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dl-repo-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .dl-input{flex:1;min-width:14rem;height:2.2rem;padding:0 .7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--field);color:var(--text);font-size:.86rem;font-family:inherit;outline:none}
+  .dl-input:focus{border-color:var(--sub)}
+  .dl-files{display:flex;flex-direction:column;gap:.2rem;max-height:16rem;overflow-y:auto;border:1px solid var(--line-soft);border-radius:.65rem;padding:.35rem;background:var(--surface)}
+  .dl-file{display:flex;align-items:center;gap:.55rem;padding:.42rem .55rem;border-radius:.45rem;cursor:pointer;font-size:.86rem}
+  .dl-file:hover{background:var(--hover)}
+  .dl-file.sel{background:var(--selected)}
+  .dl-fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dl-fsize{color:var(--sub);font-size:.8rem;white-space:nowrap;margin-left:.2rem}
+  .dl-start-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.15rem}
+  .dl-select{flex:1;min-width:12rem;height:2.1rem;padding:0 .5rem;border:1px solid var(--line);border-radius:.55rem;background:var(--field);color:var(--text);font-size:.84rem;font-family:inherit;outline:none}
+  .dl-task-list{display:flex;flex-direction:column;gap:.55rem}
+  .dl-task{border:1px solid var(--line-soft);border-radius:.7rem;padding:.55rem .7rem;display:flex;flex-direction:column;gap:.2rem;background:var(--surface)}
+  .dl-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+  .dl-tname{font-size:.87rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34rem}
+  .dl-err{color:var(--danger);font-size:.8rem;line-height:1.5;word-break:break-word}
+  #dlTasks{margin:.65rem 0 0}
+  #dlTasks .dl-section-title{padding:0 0 .35rem}
+  #dlDialogTasks .dl-section-title{padding-top:.4rem;border-top:1px solid var(--line-soft)}
 </style>
 </head>
 <body>
@@ -222,6 +257,12 @@
   <section class="tab-page" id="tab-logs"></section>
   <div id="toasts"></div>
   <div class="modal hidden" id="modal"><div class="modal-box"><div class="mtext" id="mtext"></div><div class="mact"><button class="btn" id="mcancel"></button><button class="btn primary" id="mok"></button></div></div></div>
+  <div class="dl-overlay hidden" id="dlOverlay">
+    <div class="dl-box">
+      <div class="dl-head"><div><div class="dl-title" id="dlTitle"></div><div class="dl-sub" id="dlSub"></div></div><button class="btn ghost sm" id="dlClose">✕</button></div>
+      <div class="dl-body" id="dlBody"></div>
+    </div>
+  </div>
 
 <script>
 (function(){
@@ -323,6 +364,27 @@
       'quit.msg':'确定要退出 Llama 桌面客户端吗？\n正在运行的模型服务会被停止。','quit.ok':'退出程序',
       'models.runtimeMissing':'未找到 llama.cpp 运行时：轻量版需要先指定 llama-server.exe 所在文件夹才能加载模型。',
       'models.runtimeMissingBtn':'去设置运行时',
+      'models.download':'下载模型',
+      'dl.title':'下载 GGUF 模型','dl.sub':'选择来源并挑选量化版本，下载到本机模型目录；支持断点续传，完成后自动加入模型库。',
+      'dl.src.ms':'ModelScope（国内推荐）','dl.src.hf':'HF 镜像 hf-mirror',
+      'dl.ms.hint':'推荐仓库，点击查看可用文件；也可以粘贴模型页面链接或填写 组织/模型名。',
+      'dl.hf.hint':'hf-mirror.com 是 Hugging Face 的国内镜像；搜索或直接填写 组织/模型名。',
+      'dl.repo.ph':'模型 ID 或链接，例如 Qwen/Qwen3-8B-GGUF',
+      'dl.search.ph':'搜索 GGUF 模型，例如 Qwen3-8B-GGUF',
+      'dl.search':'搜索','dl.searching':'正在搜索…','dl.files':'查看文件','dl.loading':'正在获取文件列表…',
+      'dl.noResult':'没有找到相关模型，换个关键词或直接粘贴模型 ID 试试',
+      'dl.downloads':'{0} 次下载','dl.back':'← 返回列表','dl.filesTitle':'选择要下载的文件',
+      'dl.recommended':'推荐','dl.mmproj':'视觉投影 mmproj',
+      'dl.mmprojNote':'视觉（VL）模型需要主模型与 mmproj 一起下载才能在客户端中读图。',
+      'dl.saveTo':'保存到','dl.start':'开始下载','dl.needFile':'请先选择一个文件','dl.needRepo':'请先输入模型 ID 或链接',
+      'dl.msNoSearch':'ModelScope 搜索接口需要登录，因此这里展示精选推荐；其他模型可直接粘贴页面链接或输入 组织/模型名。',
+      'dl.tasks':'下载任务','dl.state.downloading':'下载中','dl.state.completed':'已完成','dl.state.error':'下载失败',
+      'dl.cancel':'取消','dl.retry':'重试','dl.dismiss':'移除','dl.openDir':'打开文件夹',
+      'dl.speed':'{0}/s','dl.eta':'剩余 {0}','dl.emptyFiles':'该仓库没有可下载的 GGUF 文件',
+      'dl.started':'已开始下载：{0}',
+      'dl.cur.qwen3_0_6b':'最轻量，适合体验或低配机器','dl.cur.qwen3_1_7b':'小体积，日常简易问答','dl.cur.qwen3_4b':'轻量通用，8GB 内存可跑',
+      'dl.cur.qwen3_8b':'通用主力，8GB 显存可跑 Q4_K_M','dl.cur.qwen3_14b':'更强推理，建议 12GB+ 显存','dl.cur.qwen3_30b':'MoE 大模型，需要较大内存/显存',
+      'dl.cur.qwen25_7b':'Qwen2.5 经典 7B 指令模型，兼容性好','dl.cur.qwen3_32b':'旗舰级质量，建议 24GB 显存',
 
       'env.title':'环境自检','env.subtitle':'自动检测客户端、llama.cpp 运行时、显卡驱动、系统组件与目录状态，所有结果实时来自本机。',
       'env.recheck':'重新检测','env.copyDiag':'复制诊断信息','env.openLogs':'打开日志目录',
@@ -446,6 +508,27 @@
       'quit.msg':'Quit Llama Desktop?\nThe running model server will be stopped.','quit.ok':'Quit',
       'models.runtimeMissing':'llama.cpp runtime not found: the lite edition needs a folder containing llama-server.exe before loading models.',
       'models.runtimeMissingBtn':'Set runtime folder',
+      'models.download':'Download model',
+      'dl.title':'Download GGUF models','dl.sub':'Pick a source and quantization; files download into a model folder with resume support and are added to your library automatically.',
+      'dl.src.ms':'ModelScope (China)','dl.src.hf':'HF mirror (hf-mirror)',
+      'dl.ms.hint':'Recommended repositories — click to list files. You can also paste a model link or enter owner/name.',
+      'dl.hf.hint':'hf-mirror.com mirrors Hugging Face for China; search or enter owner/name directly.',
+      'dl.repo.ph':'Model ID or link, e.g. Qwen/Qwen3-8B-GGUF',
+      'dl.search.ph':'Search GGUF models, e.g. Qwen3-8B-GGUF',
+      'dl.search':'Search','dl.searching':'Searching…','dl.files':'List files','dl.loading':'Loading file list…',
+      'dl.noResult':'Nothing found. Try another keyword or paste a model ID.',
+      'dl.downloads':'{0} downloads','dl.back':'← Back','dl.filesTitle':'Choose a file to download',
+      'dl.recommended':'Recommended','dl.mmproj':'Vision projector (mmproj)',
+      'dl.mmprojNote':'Vision (VL) models need both the main model and mmproj to accept images.',
+      'dl.saveTo':'Save to','dl.start':'Start download','dl.needFile':'Select a file first','dl.needRepo':'Enter a model ID or link first',
+      'dl.msNoSearch':'ModelScope search requires login, so this shows curated picks; paste a link or type owner/name for others.',
+      'dl.tasks':'Downloads','dl.state.downloading':'Downloading','dl.state.completed':'Completed','dl.state.error':'Failed',
+      'dl.cancel':'Cancel','dl.retry':'Retry','dl.dismiss':'Remove','dl.openDir':'Open folder',
+      'dl.speed':'{0}/s','dl.eta':'{0} left','dl.emptyFiles':'No downloadable GGUF files in this repository',
+      'dl.started':'Download started: {0}',
+      'dl.cur.qwen3_0_6b':'Smallest; good for a quick test','dl.cur.qwen3_1_7b':'Tiny; simple daily Q&A','dl.cur.qwen3_4b':'Light general use; runs with 8GB RAM',
+      'dl.cur.qwen3_8b':'Mainstream pick; Q4_K_M fits 8GB VRAM','dl.cur.qwen3_14b':'Stronger reasoning; 12GB+ VRAM recommended','dl.cur.qwen3_30b':'MoE large model; needs plenty of RAM/VRAM',
+      'dl.cur.qwen25_7b':'Classic Qwen2.5 7B instruct; broad compatibility','dl.cur.qwen3_32b':'Flagship quality; 24GB VRAM recommended',
 
       'env.title':'Environment','env.subtitle':'Automatically checks the client, llama.cpp runtime, GPU driver, system components and folders — all live from this machine.',
       'env.recheck':'Re-check','env.copyDiag':'Copy diagnostics','env.openLogs':'Open logs folder',
@@ -516,6 +599,7 @@
   //  bridge & state
   // ============================================================
   var ST = null;
+  var tasks = [];
   var currentTab = 'models';
   var dirty = false;
   var draft = null;
@@ -547,6 +631,7 @@
       if (!msg || typeof msg !== 'object') return;
       if (msg.event === 'state') { onState(msg.state); return; }
       if (msg.event === 'toast') { toast(msg.level, msg.message); return; }
+      if (msg.event === 'downloads') { tasks = msg.items || []; if (ST) ST.downloads = tasks; renderTasks(); return; }
       if (msg.id && pending[msg.id]) {
         var p = pending[msg.id]; delete pending[msg.id];
         if (msg.ok) p.resolve(msg.data); else p.reject(new Error(msg.error || 'failed'));
@@ -557,6 +642,7 @@
       var msg = ev.data; if (!msg || typeof msg !== 'object') return;
       if (msg.event === 'state') onState(msg.state);
       else if (msg.event === 'toast') toast(msg.level, msg.message);
+      else if (msg.event === 'downloads') { tasks = msg.items || []; if (ST) ST.downloads = tasks; renderTasks(); }
       else if (msg.id && pending[msg.id]) { var p = pending[msg.id]; delete pending[msg.id]; if (msg.ok) p.resolve(msg.data); else p.reject(new Error(msg.error || 'failed')); }
     });
   }
@@ -607,6 +693,7 @@
   function onState(s){
     if (!s) return;
     ST = s;
+    if (s.downloads) tasks = s.downloads;
     var cfg = s.config || {};
     if (s.app && s.app.theme) applyDocTheme(s.app.theme);
     if (cfg.language !== undefined && !dirty) {
@@ -619,9 +706,11 @@
     else if (currentTab === 'settings') { updateRestartBanner(); if (!dirty) renderSettingsIfChanged(); else updateSaveBar(); }
     else if (currentTab === 'env') renderEnvIfChanged();
     else if (currentTab === 'logs') { refreshLogFiles(false); }
+    if (currentTab === 'models') renderTasks();
   }
 
   function relocalize(){
+    if (dl.open) renderDl();
     if (currentTab === 'models') { lastSig.models = ''; renderModelsIfChanged(); }
     else if (currentTab === 'settings') { renderSettings(); }
     else if (currentTab === 'env') { lastSig.env = ''; renderEnvIfChanged(); }
@@ -672,12 +761,15 @@
     html += '<div class="page-head"><div><div class="page-title">' + t('models.title') + '</div><div class="page-sub">' + t('models.subtitle', models.length, fmtGB(totalBytes)) + '</div></div>' +
       '<div class="toolbar"><input id="modelSearch" class="search" type="text" placeholder="' + esc(t('models.search')) + '" value="' + esc(modelsFilter) + '">' +
       '<button class="btn" data-act="refreshModels">' + t('models.refresh') + '</button>' +
-      '<button class="btn primary" data-act="addModelDir">+ ' + t('models.addFolder') + '</button></div></div>';
+      '<button class="btn primary" data-act="downloadModel">↓ ' + t('models.download') + '</button>' +
+      '<button class="btn" data-act="addModelDir">+ ' + t('models.addFolder') + '</button></div></div>';
     if (ST.app && !ST.app.bundledRuntimeAvailable && ST.app.runtimeSource !== 'custom')
       html += '<div class="banner warn" style="margin:.55rem 0 0"><span>' + t('models.runtimeMissing') + '</span><button class="btn sm primary" data-act="goRuntimeSettings">' + t('models.runtimeMissingBtn') + '</button></div>';
     html += dirHtml;
+    html += '<div id="dlTasks"></div>';
     html += '<div id="modelsBody">' + modelsBodyHtml() + '</div></div>';
     el.innerHTML = html;
+    renderTasks();
     if (focusId) { var ni = document.getElementById(focusId); if (ni) { ni.focus(); try { ni.setSelectionRange(selStart, selStart); } catch(e){} } }
   }
   function modelsBodyHtml(){
@@ -690,7 +782,8 @@
     if (models.length === 0) {
       return '<div class="empty"><div class="t">' + t('models.empty.t') + '</div>' +
         '<div class="s">' + t('models.empty.s') + '</div>' +
-        '<div class="b"><button class="btn primary" data-act="addModelDir">+ ' + t('models.addFolder') + '</button>' +
+        '<div class="b"><button class="btn primary" data-act="downloadModel">↓ ' + t('models.download') + '</button>' +
+        '<button class="btn" data-act="addModelDir">+ ' + t('models.addFolder') + '</button>' +
         '<button class="btn" data-act="openPath" data-kind="models">' + t('models.empty.open') + '</button>' +
         '<button class="btn ghost" data-act="refreshModels">' + t('models.empty.refresh') + '</button></div></div>';
     }
@@ -1280,7 +1373,8 @@
     var tEl = ev.target.closest('[data-act]');
     if (!tEl) return;
     var act = tEl.getAttribute('data-act');
-    if (act === 'refreshModels') { call('refreshModels').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
+    if (act === 'downloadModel') { dlOpen(); }
+    else if (act === 'refreshModels') { call('refreshModels').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
     else if (act === 'addModelDir') { call('addModelDir').then(function(s){ onState(s); }).catch(function(e){ toast('error', e.message); }); }
     else if (act === 'removeDir') {
       var dir = tEl.getAttribute('data-dir');
@@ -1320,6 +1414,292 @@
     }
     else if (act === 'copyDiag') { call('copyDiagnostics').then(function(r){ toast('ok', t('env.copyOk', r.chars)); }).catch(function(e){ toast('error', e.message); }); }
     else if (act === 'openPath') { call('openPath', { kind: tEl.getAttribute('data-kind') || '', path: tEl.getAttribute('data-path') || '' }).catch(function(){}); }
+  });
+
+
+  // ============================================================
+  //  MODEL DOWNLOADER
+  // ============================================================
+  var CURATED_MS = [
+    { repo:'Qwen/Qwen3-0.6B-GGUF', tag:'0.6B', key:'dl.cur.qwen3_0_6b' },
+    { repo:'Qwen/Qwen3-1.7B-GGUF', tag:'1.7B', key:'dl.cur.qwen3_1_7b' },
+    { repo:'Qwen/Qwen3-4B-GGUF', tag:'4B', key:'dl.cur.qwen3_4b' },
+    { repo:'Qwen/Qwen3-8B-GGUF', tag:'8B', key:'dl.cur.qwen3_8b' },
+    { repo:'Qwen/Qwen3-14B-GGUF', tag:'14B', key:'dl.cur.qwen3_14b' },
+    { repo:'Qwen/Qwen3-30B-A3B-GGUF', tag:'30B-A3B', key:'dl.cur.qwen3_30b' },
+    { repo:'Qwen/Qwen2.5-7B-Instruct-GGUF', tag:'7B', key:'dl.cur.qwen25_7b' },
+    { repo:'Qwen/Qwen3-32B-GGUF', tag:'32B', key:'dl.cur.qwen3_32b' }
+  ];
+  var dl = { open:false, source:'modelscope', view:'browse', query:'', searchResults:null, searching:false,
+             repo:'', loadingFiles:false, files:null, error:'', selectedPath:'', dir:'' };
+
+  function fmtBytes(n){
+    n = Number(n) || 0;
+    if (n <= 0) return '0 B';
+    var u = ['B','KB','MB','GB','TB'], i = 0, v = n;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return (i >= 2 ? v.toFixed(2) : (Math.round(v * 10) / 10)) + ' ' + u[i];
+  }
+  function fmtDuration(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if (sec < 60) return sec + 's';
+    if (sec < 3600) return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+    return Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+  }
+  function dlDirOptions(){
+    var list = [];
+    function add(p){
+      if (!p) return;
+      var k = String(p).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i]).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase() === k) return;
+      }
+      list.push(p);
+    }
+    if (ST && ST.env && ST.env.modelDirs) {
+      ST.env.modelDirs.forEach(function(d){ if (d.exists !== false) add(d.path || d.configured); });
+    }
+    if (ST && ST.config) (ST.config.modelDirs || []).forEach(function(d){ add(d); });
+    if (ST && ST.app) add(ST.app.modelsDir);
+    return list;
+  }
+  function dlOpen(){
+    dl.open = true;
+    dl.error = '';
+    if (!dl.dir) { var ds = dlDirOptions(); dl.dir = ds[0] || (ST && ST.app ? ST.app.modelsDir : ''); }
+    document.getElementById('dlOverlay').classList.remove('hidden');
+    renderDl();
+    var inp = document.getElementById('dlRepoInput') || document.getElementById('dlHfQuery');
+    if (inp) { try { inp.focus(); } catch(e){} }
+  }
+  function dlClose(){
+    dl.open = false;
+    document.getElementById('dlOverlay').classList.add('hidden');
+  }
+  function renderDl(){
+    if (!dl.open) return;
+    document.getElementById('dlTitle').textContent = t('dl.title');
+    document.getElementById('dlSub').textContent = t('dl.sub');
+    var body = document.getElementById('dlBody');
+    var h = '';
+    h += '<div class="segmented">' +
+      '<button type="button" data-dl="src" data-val="modelscope" class="' + (dl.source === 'modelscope' ? 'on' : '') + '">' + esc(t('dl.src.ms')) + '</button>' +
+      '<button type="button" data-dl="src" data-val="hf-mirror" class="' + (dl.source === 'hf-mirror' ? 'on' : '') + '">' + esc(t('dl.src.hf')) + '</button>' +
+      '</div>';
+
+    if (dl.view === 'files' && dl.repo) {
+      h += '<div class="dl-repo-row"><span class="badge mono">' + esc(dl.repo) + '</span><span class="dl-meta">' + esc(dl.source === 'hf-mirror' ? 'hf-mirror.com' : 'modelscope.cn') + '</span>' +
+        '<button type="button" class="btn xs" data-dl="back">' + esc(t('dl.back')) + '</button></div>';
+      if (dl.loadingFiles) {
+        h += '<div class="dl-meta"><span class="spin" style="margin-right:.4rem"></span>' + esc(t('dl.loading')) + '</div>';
+      } else if (dl.files && dl.files.length) {
+        h += '<div class="dl-section-title">' + esc(t('dl.filesTitle')) + '</div><div class="dl-files">';
+        var hasQ4KM = dl.files.some(function(x){ return !x.mmproj && /Q4_K_M/i.test(x.name); });
+        dl.files.forEach(function(f){
+          var sel = f.path === dl.selectedPath;
+          var isRec = !f.mmproj && (/Q4_K_M/i.test(f.name) || (!hasQ4KM && /Q4_K_S|Q4_0|Q8_0/i.test(f.name)));
+          h += '<div class="dl-file ' + (sel ? 'sel' : '') + '" data-dl="pick" data-path="' + esc(f.path) + '">' +
+            '<input type="radio" ' + (sel ? 'checked' : '') + ' tabindex="-1">' +
+            '<span class="dl-fname" title="' + esc(f.path) + '">' + esc(f.path) + '</span>' +
+            (isRec ? '<span class="badge ok">' + esc(t('dl.recommended')) + '</span>' : '') +
+            (f.mmproj ? '<span class="badge warn">' + esc(t('dl.mmproj')) + '</span>' : '') +
+            '<span class="dl-fsize">' + esc(f.size > 0 ? f.sizeText : '?') + '</span></div>';
+        });
+        h += '</div>';
+        if (dl.files.some(function(f){ return f.mmproj; }))
+          h += '<div class="dl-meta">' + esc(t('dl.mmprojNote')) + '</div>';
+        var dirs = dlDirOptions();
+        if (!dirs.length && dl.dir) dirs = [dl.dir];
+        h += '<div class="dl-start-row"><label class="dl-meta">' + esc(t('dl.saveTo')) + '</label>' +
+          '<select class="dl-select" id="dlDir">' + dirs.map(function(d){
+            return '<option value="' + esc(d) + '"' + (samePath(d, dl.dir) ? ' selected' : '') + '>' + esc(d) + '</option>';
+          }).join('') + '</select>' +
+          '<button type="button" class="btn primary sm" data-dl="start">' + esc(t('dl.start')) + '</button></div>';
+      }
+    } else {
+      if (dl.source === 'modelscope') {
+        h += '<div class="dl-meta">' + esc(t('dl.ms.hint')) + '</div>';
+        h += '<div class="dl-grid">' + CURATED_MS.map(function(c){
+          return '<div class="dl-card" data-dl="openRepo" data-repo="' + esc(c.repo) + '">' +
+            '<div class="dl-row"><span class="dl-cname">' + esc(c.repo.split('/')[1]) + '</span><span class="badge mono">' + esc(c.tag) + '</span></div>' +
+            '<div class="dl-meta">' + esc(t(c.key)) + '</div>' +
+            '<div class="dl-repo">' + esc(c.repo) + '</div></div>';
+        }).join('') + '</div>';
+        h += '<div class="dl-repo-row"><input type="text" class="dl-input" id="dlRepoInput" placeholder="' + esc(t('dl.repo.ph')) + '" spellcheck="false">' +
+          '<button type="button" class="btn sm" data-dl="listRepo">' + esc(t('dl.files')) + '</button></div>';
+        h += '<div class="dl-meta">' + esc(t('dl.msNoSearch')) + '</div>';
+      } else {
+        h += '<div class="dl-meta">' + esc(t('dl.hf.hint')) + '</div>';
+        h += '<div class="dl-repo-row"><input type="text" class="dl-input" id="dlHfQuery" placeholder="' + esc(t('dl.search.ph')) + '" value="' + esc(dl.query) + '" spellcheck="false">' +
+          '<button type="button" class="btn sm primary" data-dl="searchHf">' + esc(dl.searching ? t('dl.searching') : t('dl.search')) + '</button></div>';
+        if (dl.searching) h += '<div class="dl-meta"><span class="spin" style="margin-right:.4rem"></span>' + esc(t('dl.searching')) + '</div>';
+        else if (dl.searchResults) {
+          if (!dl.searchResults.length) h += '<div class="dl-meta">' + esc(t('dl.noResult')) + '</div>';
+          else {
+            h += '<div class="dl-files">' + dl.searchResults.map(function(r){
+              var dn = r.downloads >= 1000 ? (r.downloads / 1000).toFixed(1) + 'k' : String(r.downloads);
+              return '<div class="dl-file" data-dl="openRepo" data-repo="' + esc(r.id) + '">' +
+                '<span class="dl-fname">' + esc(r.id) + '</span>' +
+                '<span class="dl-fsize">' + esc(t('dl.downloads', dn)) + '</span></div>';
+            }).join('') + '</div>';
+          }
+        }
+        h += '<div class="dl-repo-row"><input type="text" class="dl-input" id="dlRepoInput" placeholder="' + esc(t('dl.repo.ph')) + '" spellcheck="false">' +
+          '<button type="button" class="btn sm" data-dl="listRepo">' + esc(t('dl.files')) + '</button></div>';
+      }
+    }
+    if (dl.error) h += '<div class="banner err"><span>' + esc(dl.error) + '</span></div>';
+    h += '<div id="dlDialogTasks"></div>';
+    body.innerHTML = h;
+    renderTasks();
+    var dirSel = document.getElementById('dlDir');
+    if (dirSel) dirSel.addEventListener('change', function(){ dl.dir = dirSel.value; });
+  }
+  function tasksHtml(){
+    if (!tasks || !tasks.length) return '';
+    var h = '<div class="dl-section-title">' + esc(t('dl.tasks')) + '</div><div class="dl-task-list">';
+    tasks.forEach(function(it){
+      var pct = it.total > 0 ? Math.min(100, Math.floor(it.done * 1000 / it.total) / 10) : 0;
+      h += '<div class="dl-task">';
+      h += '<div class="dl-row"><span class="dl-tname" title="' + esc(it.savePath) + '">' + esc(it.name) + '</span>' +
+        '<span class="badge ' + (it.state === 'completed' ? 'ok' : (it.state === 'error' ? 'err' : '')) + '">' + esc(t('dl.state.' + it.state)) + '</span></div>';
+      if (it.state === 'downloading') {
+        h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+        var meta = fmtBytes(it.done) + ' / ' + fmtBytes(it.total) + ' (' + pct.toFixed(1) + '%)';
+        if (it.speed > 0) {
+          meta += ' · ' + t('dl.speed', fmtBytes(it.speed));
+          if (it.total > it.done) meta += ' · ' + t('dl.eta', fmtDuration((it.total - it.done) / it.speed));
+        }
+        h += '<div class="dl-row"><span class="dl-meta">' + esc(meta) + '</span>' +
+          '<button type="button" class="btn xs" data-dl="cancel" data-id="' + esc(it.id) + '">' + esc(t('dl.cancel')) + '</button></div>';
+      } else if (it.state === 'error') {
+        h += '<div class="dl-err">' + esc(it.error || '') + '</div>';
+        h += '<div class="dl-row"><span class="dl-meta">' + esc(fmtBytes(it.done) + ' / ' + fmtBytes(it.total)) + '</span><span>' +
+          '<button type="button" class="btn xs" data-dl="retry" data-id="' + esc(it.id) + '">' + esc(t('dl.retry')) + '</button> ' +
+          '<button type="button" class="btn xs ghost" data-dl="remove" data-id="' + esc(it.id) + '">' + esc(t('dl.dismiss')) + '</button></span></div>';
+      } else if (it.state === 'completed') {
+        h += '<div class="dl-row"><span class="dl-meta">' + esc(fmtBytes(it.total || it.done)) + (it.dir ? ' · ' + esc(it.dir) : '') + '</span><span>' +
+          '<button type="button" class="btn xs" data-dl="openDir" data-dir="' + esc(it.dir || '') + '">' + esc(t('dl.openDir')) + '</button> ' +
+          '<button type="button" class="btn xs ghost" data-dl="remove" data-id="' + esc(it.id) + '">' + esc(t('dl.dismiss')) + '</button></span></div>';
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  function renderTasks(){
+    var html = tasksHtml();
+    var a = document.getElementById('dlTasks');
+    var b = document.getElementById('dlDialogTasks');
+    if (a) a.innerHTML = html;
+    if (b) b.innerHTML = html;
+  }
+  function dlLoadFiles(repo){
+    repo = String(repo || '').trim();
+    if (!repo) { toast('warn', t('dl.needRepo')); return; }
+    dl.repo = repo; dl.view = 'files'; dl.files = null; dl.loadingFiles = true; dl.selectedPath = ''; dl.error = '';
+    renderDl();
+    call('downloadList', { source: dl.source, repo: repo }).then(function(r){
+      dl.loadingFiles = false;
+      dl.repo = r.repo || repo;
+      dl.files = r.files || [];
+      if (dl.files.length) {
+        var rec = dl.files.filter(function(f){ return !f.mmproj && /Q4_K_M/i.test(f.name); })[0] ||
+                  dl.files.filter(function(f){ return !f.mmproj; })[0] || dl.files[0];
+        dl.selectedPath = rec.path;
+      }
+      renderDl();
+    }).catch(function(e){
+      dl.loadingFiles = false; dl.files = null;
+      dl.error = e.message || String(e);
+      renderDl();
+    });
+  }
+  document.getElementById('dlClose').addEventListener('click', dlClose);
+  document.getElementById('dlOverlay').addEventListener('click', function(ev){
+    if (ev.target === this) dlClose();
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && dl.open) dlClose();
+  });
+  document.getElementById('dlBody').addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter') return;
+    var id = ev.target && ev.target.id;
+    if (id === 'dlRepoInput') { ev.preventDefault(); dlLoadFiles(ev.target.value); }
+    else if (id === 'dlHfQuery') {
+      ev.preventDefault();
+      var q = String(ev.target.value || '').trim();
+      if (!q) { toast('warn', t('dl.needRepo')); return; }
+      dl.query = q; dl.searching = true; dl.searchResults = null; dl.error = ''; renderDl();
+      call('downloadSearch', { query: q }).then(function(r){
+        dl.searching = false; dl.searchResults = r.items || []; renderDl();
+      }).catch(function(e){
+        dl.searching = false; dl.error = e.message || String(e); renderDl();
+      });
+    }
+  });
+  document.addEventListener('click', function(ev){
+    var el = ev.target.closest ? ev.target.closest('[data-dl]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-dl');
+    if (act === 'src') {
+      var v = el.getAttribute('data-val');
+      if (v !== dl.source) {
+        dl.source = v; dl.view = 'browse'; dl.repo = ''; dl.files = null; dl.selectedPath = '';
+        dl.searchResults = null; dl.error = ''; renderDl();
+      }
+    } else if (act === 'back') {
+      dl.view = 'browse'; dl.files = null; dl.selectedPath = ''; dl.error = ''; renderDl();
+    } else if (act === 'openRepo') {
+      dlLoadFiles(el.getAttribute('data-repo') || '');
+    } else if (act === 'listRepo') {
+      var inp = document.getElementById('dlRepoInput');
+      dlLoadFiles(inp ? inp.value : '');
+    } else if (act === 'searchHf') {
+      var qEl = document.getElementById('dlHfQuery');
+      var q = String(qEl ? qEl.value : '').trim();
+      if (!q) { toast('warn', t('dl.needRepo')); return; }
+      dl.query = q; dl.searching = true; dl.searchResults = null; dl.error = ''; renderDl();
+      call('downloadSearch', { query: q }).then(function(r){
+        dl.searching = false; dl.searchResults = r.items || []; renderDl();
+      }).catch(function(e){
+        dl.searching = false; dl.error = e.message || String(e); renderDl();
+      });
+    } else if (act === 'pick') {
+      dl.selectedPath = el.getAttribute('data-path') || '';
+      var rows = document.querySelectorAll('#dlBody .dl-file[data-dl="pick"]');
+      for (var i = 0; i < rows.length; i++) {
+        var on = rows[i] === el;
+        rows[i].classList.toggle('sel', on);
+        var r = rows[i].querySelector('input[type=radio]'); if (r) r.checked = on;
+      }
+    } else if (act === 'start') {
+      if (!dl.selectedPath) { toast('warn', t('dl.needFile')); return; }
+      var sel = document.getElementById('dlDir');
+      var dir = sel ? sel.value : (dl.dir || '');
+      var file = (dl.files || []).filter(function(f){ return f.path === dl.selectedPath; })[0] || { size: 0, name: '' };
+      el.disabled = true;
+      call('downloadStart', { source: dl.source, repo: dl.repo, path: dl.selectedPath, total: file.size || 0, dir: dir }).then(function(r){
+        toast('ok', t('dl.started', (r.item && r.item.name) || file.name));
+        dlClose();
+        return call('getDownloads').then(function(g){ tasks = g.items || []; if (ST) ST.downloads = tasks; renderTasks(); });
+      }).catch(function(e){
+        el.disabled = false;
+        dl.error = e.message || String(e);
+        renderDl();
+      });
+    } else if (act === 'cancel') {
+      el.disabled = true;
+      call('downloadCancel', { id: el.getAttribute('data-id') }).catch(function(e){ toast('error', e.message); });
+    } else if (act === 'retry') {
+      el.disabled = true;
+      call('downloadRetry', { id: el.getAttribute('data-id') }).catch(function(e){ toast('error', e.message); });
+    } else if (act === 'remove') {
+      call('downloadRemove', { id: el.getAttribute('data-id') }).catch(function(e){ toast('error', e.message); });
+    } else if (act === 'openDir') {
+      var d = el.getAttribute('data-dir');
+      if (d) call('openPath', { path: d }).catch(function(){});
+    }
   });
 
   // ---------- boot ----------

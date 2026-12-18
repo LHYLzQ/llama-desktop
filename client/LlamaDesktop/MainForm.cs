@@ -803,6 +803,16 @@ namespace LlamaDesktop
             PostToPanel(JsonUtil.ToJson(msg));
         }
 
+        /// <summary>向面板推送下载任务列表/进度更新。</summary>
+        public void PostDownloads(List<Dictionary<string, object>> items)
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired) { try { BeginInvoke((Action)(() => PostDownloads(items))); } catch { } return; }
+            if (!_panelReady) return;
+            var msg = new Dictionary<string, object> { { "event", "downloads" }, { "items", items } };
+            PostToPanel(JsonUtil.ToJson(msg));
+        }
+
         /// <summary>通知：面板可见时用面板内 toast，否则（对话页/加载错误页）用系统消息框。</summary>
         public void PostToast(string level, string message)
         {
