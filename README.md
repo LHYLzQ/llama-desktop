@@ -147,7 +147,7 @@ client/LlamaDesktop/
 
 聊天界面（`runtime/ui`）是经定制的中文版 llama.cpp Web UI（基于上游 llama.cpp b13171 的 SvelteKit 界面），其**定制源码快照**（`apps/chat` 与依赖的 `ui/lib`，约 2.6 MB zip）见 [`ui-source/llama-chat-ui-custom-src.zip`](ui-source/llama-chat-ui-custom-src.zip)，构建说明见 [`ui-source/README.md`](ui-source/README.md)。
 
-其他文件：`README.md`、`使用说明.txt`、`RELEASE_NOTES.md`、`LICENSE`、`THIRD-PARTY-NOTICES.txt`、`installer.iss`（完整版安装脚本）、`installer-lite.iss`（轻量版安装脚本）、`.gitattributes`、`.gitignore`、`docs/screenshots/`、`ui-source/`、`scripts/check-panel.js`、`.github/workflows/ci.yml`、`CONTRIBUTING.md`。
+其他文件：`README.md`、`使用说明.txt`、`RELEASE_NOTES.md`、`LICENSE`、`THIRD-PARTY-NOTICES.txt`、`installer.iss`（完整版安装脚本）、`installer-lite.iss`（轻量版安装脚本）、`.gitattributes`、`.gitignore`、`docs/screenshots/`、`ui-source/`、`scripts/check-panel.js`（CI 静态检查）、`scripts/release.py`（一键打包与校验脚本）、`tests/LlamaDesktop.LogicTests/`（核心逻辑测试）、`.github/workflows/ci.yml`、`CONTRIBUTING.md`。
 
 ## 从源码构建客户端
 
@@ -208,14 +208,14 @@ ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\Ll
 ## 隐私与安全
 
 - 所有推理均在本机完成，客户端没有遥测或联网上报；默认只监听 `127.0.0.1`，仅在主动开启「局域网访问」时监听 `0.0.0.0`。
-- API Key 通过环境变量 `LLAMA_API_KEY` 传递给 llama-server，不写入命令行参数，因此不会出现在进程列表与设置页的命令预览中。
+- API Key 通过环境变量 `LLAMA_API_KEY` 传递给 llama-server，不写入命令行参数，因此不会出现在进程列表与设置页的命令预览中；但它会以明文保存在本机 `data\config.json` 中，请勿在共享电脑上保存敏感密钥。
 - 程序未做代码签名，Release 提供 `SHA256SUMS.txt` 供校验；企业或大范围分发建议使用自己的代码签名证书重新签名。
 
 ## 已知限制
 
 - 仅支持 Windows 10 1903+ / Windows 11 x64，依赖 .NET Framework 4.8 与 WebView2 Runtime；暂无 macOS / Linux 版本。
 - 打包的第四方运行时固定为 llama.cpp b13171（CUDA 12 + CPU）；需要更新版本或其它加速后端时请使用轻量版并指定自定义运行时。
-- 程序的自动化测试目前仅覆盖面板脚本语法、README 截图完整性与客户端编译（CI）；模型加载与 GUI 交互仍以手动冒烟测试为准。
+- 程序的自动化测试目前覆盖面板脚本语法、README 截图完整性、客户端编译，以及配置校验/运行时路径解析/参数拼装/端口分配等核心逻辑（见 `tests/`）；模型加载与 GUI 交互仍以手动冒烟测试为准。
 
 ## 致谢与许可
 

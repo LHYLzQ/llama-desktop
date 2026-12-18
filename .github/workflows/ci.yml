@@ -24,3 +24,7 @@ jobs:
       - name: Build client (net48)
         shell: bash
         run: dotnet build client/LlamaDesktop/LlamaDesktop.csproj -c Release -o build
+
+      - name: Run logic tests
+        shell: bash
+        run: dotnet run --project tests/LlamaDesktop.LogicTests/LlamaDesktop.LogicTests.csproj -c Release

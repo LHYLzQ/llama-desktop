@@ -38,10 +38,10 @@ Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天�
 
 | 文件 | SHA-256 |
 |---|---|
-| `LlamaDesktop-Setup-2.1.0.exe` | `b3ba4a400d2a5efbe92f0afb00bac745a003e91960bccad91d2e27a2a47c377f` |
-| `LlamaDesktop-Setup-2.1.0-with-runtime.exe` | `8561a1882a5cba4224feb30f2d57bdecb15498b384eb83bfc37e21a98b3d38b2` |
-| `LlamaDesktop-win-x64.zip` | `ce97c35ae73d8166fa818d5e13ffa3d49e320434b3ee4f0bd16cb00fac4a4739` |
-| `LlamaDesktop-win-x64-with-runtime.zip` | `d34b0971d9823e4746709eed93f7afa4275c4afa2253a1222f70cf4a0ad9a82c` |
+| `LlamaDesktop-Setup-2.1.0.exe` | `9e1dcded2b1b828be6a5d1f837fd4c082a94195a59ac8cef235e51578c4914e8` |
+| `LlamaDesktop-Setup-2.1.0-with-runtime.exe` | `ef1e630a918a80424289a4f097227ce55b09b88ff2df31af6a61efb81d632174` |
+| `LlamaDesktop-win-x64.zip` | `602c334e80faab04b97deacd3c240a4244801e7b78127ff94bcba8b94669f3e2` |
+| `LlamaDesktop-win-x64-with-runtime.zip` | `482e9b0aea5d8a3056ac64806e6c0a4d0af34ea36b2fbca1598e85db1dacaeda` |
 
 程序未做代码签名，首次运行若触发 SmartScreen 请核对哈希后再选择「更多信息 → 仍要运行」。所有推理均在本机完成，无遥测或联网上报；API Key 通过环境变量 `LLAMA_API_KEY` 传给 llama-server，不出现在进程命令行中。
 

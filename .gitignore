@@ -4,6 +4,8 @@ dist/
 # 客户端构建中间文件
 client/LlamaDesktop/bin/
 client/LlamaDesktop/obj/
+tests/LlamaDesktop.LogicTests/bin/
+tests/LlamaDesktop.LogicTests/obj/
 client/LlamaDesktop/pylib/
 client/LlamaDesktop/*.bak.html
 

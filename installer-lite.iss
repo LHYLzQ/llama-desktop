@@ -38,8 +38,15 @@ Name: "chinesesimp"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "快捷方式"
 
+[Dirs]
+; 确保日志目录存在（空目录不会随 [Files] 复制）
+Name: "{app}\data\logs"
+
 [Files]
-Source: "dist\LlamaDesktop-lite\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 排除 config.json，避免覆盖安装时抹掉用户设置
+Source: "dist\LlamaDesktop-lite\*"; DestDir: "{app}"; Excludes: "data\config.json"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 仅首次安装时写入默认配置，升级/覆盖安装保留用户已有配置
+Source: "dist\LlamaDesktop-lite\data\config.json"; DestDir: "{app}\data"; Flags: onlyifdoesntexist
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
