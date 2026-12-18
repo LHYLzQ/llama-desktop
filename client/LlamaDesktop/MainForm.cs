@@ -789,7 +789,9 @@ namespace LlamaDesktop
         {
             try
             {
-                if (_panelReady && _webPanel != null && _webPanel.CoreWebView2 != null)
+                // 不依赖 _panelReady：页面脚本在 NavigationCompleted 之前发出的首个命令（如 getState）也要能收到响应，
+                // 否则会等待 30 秒超时并把界面覆盖成错误横幅。
+                if (_webPanel != null && _webPanel.CoreWebView2 != null)
                     _webPanel.CoreWebView2.PostWebMessageAsJson(json);
             }
             catch { }
