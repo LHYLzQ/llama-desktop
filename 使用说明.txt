@@ -1,14 +1,14 @@
-Llama 桌面客户端 v2.2.0（llama.cpp b13171 + 定制中文界面）
+Llama 桌面客户端 v2.2.1（llama.cpp b13171 + 定制中文界面）
 =========================================================
 
 一、这是什么
 ------------
 一个本地大模型桌面客户端（原生外壳 + 内嵌 llama.cpp 定制中文聊天界面 + 管理面板），支持两种分发形式：
 
-  • 轻量版（默认发布文件：安装程序 LlamaDesktop-Setup-2.2.0.exe 约 6 MB，绿色包
+  • 轻量版（默认发布文件：安装程序 LlamaDesktop-Setup-2.2.1.exe 约 6 MB，绿色包
     LlamaDesktop-win-x64.zip 约 4 MB；解压后约 13 MB）：不内置 llama.cpp 运行时，需要用户指定自己
     下载或编译的 llama.cpp 目录（包含 llama-server.exe）。适合已有 llama.cpp 或想用最新版本的用户。
-  • 完整版（含运行时，文件名带 with-runtime：安装程序 LlamaDesktop-Setup-2.2.0-with-runtime.exe
+  • 完整版（含运行时，文件名带 with-runtime：安装程序 LlamaDesktop-Setup-2.2.1-with-runtime.exe
     约 682 MB，绿色包 LlamaDesktop-win-x64-with-runtime.zip 约 745 MB）：内置 llama.cpp b13171
     运行时（CUDA 12 + CPU 后端），安装后选择模型即可使用，适合追求开箱即用的用户。
 

@@ -1,12 +1,17 @@
-# Llama Desktop v2.2.0
+# Llama Desktop v2.2.1
 
 Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天界面，集成模型管理、**内置模型下载器**、完整参数面板、环境自检、日志与可读报错。运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。
 
 ## 下载前请看：该下哪个？
 
-- **第一次使用 / 电脑里没有 llama.cpp** → 下载 `LlamaDesktop-Setup-2.2.0-with-runtime.exe`（内置 CUDA 12 + CPU 运行时，安装即用）
-- **已有 llama.cpp 环境** → 下载 `LlamaDesktop-Setup-2.2.0.exe`（轻量版，需在「设置 → 服务与网络 → 运行时目录」指定 llama.cpp 目录）
+- **第一次使用 / 电脑里没有 llama.cpp** → 下载 `LlamaDesktop-Setup-2.2.1-with-runtime.exe`（内置 CUDA 12 + CPU 运行时，安装即用）
+- **已有 llama.cpp 环境** → 下载 `LlamaDesktop-Setup-2.2.1.exe`（轻量版，需在「设置 → 服务与网络 → 运行时目录」指定 llama.cpp 目录）
 - **不想安装** → 下载对应的绿色版 zip，解压即用
+
+## v2.2.1 修复
+
+- **修复启动后约 30 秒弹出“操作超时，请重试”并覆盖模型页的问题**：面板页面首次加载完成前发出的初始化请求（读取状态）响应此前会被客户端丢弃，导致前端等待 30 秒超时。现在启动阶段的响应会正常送达，模型页与设置页可立刻显示，不再出现超时横幅。
+- 本版本为修复版，功能与 v2.2.0 完全一致；建议所有 v2.2.0 用户升级。
 
 ## v2.2.0 新增与改进
 
@@ -21,7 +26,7 @@ Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天�
 
 ## v2.1.0 以来的功能（首次使用可看）
 
-- **两种分发**：轻量版（默认文件名 `LlamaDesktop-Setup-2.2.0.exe` / `LlamaDesktop-win-x64.zip`，约 6 MB 安装包，自备 llama.cpp 运行时）；完整版（含运行时，文件名带 `-with-runtime`，内置 llama.cpp b13171，安装即用）。
+- **两种分发**：轻量版（默认文件名 `LlamaDesktop-Setup-2.2.1.exe` / `LlamaDesktop-win-x64.zip`，约 6 MB 安装包，自备 llama.cpp 运行时）；完整版（含运行时，文件名带 `-with-runtime`，内置 llama.cpp b13171，安装即用）。
 - **自定义运行时**：环境页显示运行时来源（内置/自定义）与版本，并自动检查启动参数兼容性；路径无效时完整版回退内置运行时，轻量版给出明确引导。
 - **界面**：llama 原版黑白灰（mono）风格，跟随系统深色/浅色；左侧导航（对话 / 模型 / 设置 / 环境 / 日志），无顶部状态栏。
 - **中英双语与字号**：设置 → 客户端可切换 简体中文 / English，界面字号 12 / 14 / 16 / 18 四档。
@@ -34,9 +39,9 @@ Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天�
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| `LlamaDesktop-Setup-2.2.0-with-runtime.exe` | 约 682 MB | **完整版安装程序（含运行时，推荐新手）** |
+| `LlamaDesktop-Setup-2.2.1-with-runtime.exe` | 约 682 MB | **完整版安装程序（含运行时，推荐新手）** |
 | `LlamaDesktop-win-x64-with-runtime.zip` | 约 745 MB | 完整版绿色包（含运行时，解压即用） |
-| `LlamaDesktop-Setup-2.2.0.exe` | 约 6 MB | 轻量版安装程序（默认文件名，需自备 llama.cpp 运行时） |
+| `LlamaDesktop-Setup-2.2.1.exe` | 约 6 MB | 轻量版安装程序（默认文件名，需自备 llama.cpp 运行时） |
 | `LlamaDesktop-win-x64.zip` | 约 4 MB | 轻量版绿色包（默认文件名） |
 
 安装程序均按当前用户安装，无需管理员权限；完整版与轻量版共享安装目录与卸载项，可互换安装。安装包与绿色包内均附带 `LICENSE` 与 `THIRD-PARTY-NOTICES.txt`。**从 v2.1.0 升级安装不会覆盖已有的 `data\config.json` 与模型目录。**
@@ -47,10 +52,10 @@ Windows 桌面版 llama.cpp 客户端：原生界面 + 内嵌定制中文聊天�
 
 | 文件 | SHA-256 |
 |---|---|
-| `LlamaDesktop-Setup-2.2.0.exe` | `794ac239f22a47ce8c7fee4ccbddb76ad0f7035c7ada5df957e756b58b7e21ee` |
-| `LlamaDesktop-Setup-2.2.0-with-runtime.exe` | `5023b518ac644bd3c42b2e533ee75ec4327093e308d1d1bd6d2fa8c91342f281` |
-| `LlamaDesktop-win-x64.zip` | `8507eb5427c43cc3e901450a4523614d74aaadbc87b93ee76ac522d16b77c5f6` |
-| `LlamaDesktop-win-x64-with-runtime.zip` | `c4773b1c6d3b577a33ad4ee991c7c0325defbf42d4f72fb7e1675a7639ba8e2d` |
+| `LlamaDesktop-Setup-2.2.1.exe` | `f1a2d6465467369dfd643be6a5f7ebc5df945608ca9a763a1ffa85e3bb2fadf5` |
+| `LlamaDesktop-Setup-2.2.1-with-runtime.exe` | `af8e4d235e3d19bef6e9d964d1284afa36fe456336da0c37914ff44f946403d9` |
+| `LlamaDesktop-win-x64.zip` | `a299cd699b4dab4cb950a6b39e6662856bf86656284e4e14b8b9bfcc00c36eac` |
+| `LlamaDesktop-win-x64-with-runtime.zip` | `aa156d1ec8bc43dbb5e8e637ea9c18740cd3e838e9cfa4b4b463daefe914fd46` |
 
 程序未做代码签名，首次运行若触发 SmartScreen 请核对哈希后再选择「更多信息 → 仍要运行」。所有推理均在本机完成，无遥测或联网上报；API Key 通过环境变量 `LLAMA_API_KEY` 传给 llama-server，不出现在进程命令行中。仅在用户主动使用模型下载器时才访问 modelscope.cn 或 hf-mirror.com 及其 CDN。
 

@@ -1,11 +1,11 @@
 ; Llama 桌面客户端（含运行时版本）Inno Setup 安装脚本（Inno Setup 6 / 7）
 ; 内置 llama.cpp b13171 运行时（CUDA 12 + CPU 后端），安装即用
 ; 用法：ISCC.exe installer.iss
-; 输出：dist\installer\LlamaDesktop-Setup-2.2.0-with-runtime.exe
+; 输出：dist\installer\LlamaDesktop-Setup-2.2.1-with-runtime.exe
 
 #define MyAppName "Llama 桌面客户端"
 #define MyAppNameEn "Llama Desktop"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.2.1"
 #define MyAppPublisher "Llama Desktop"
 #define MyAppExeName "LlamaDesktop.exe"
 

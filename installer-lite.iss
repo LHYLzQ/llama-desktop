@@ -1,10 +1,10 @@
 ; Llama 桌面客户端 Inno Setup 安装脚本（Inno Setup 6 / 7）
 ; 轻量版：不内置 CUDA/CPU 运行时，需用户在「设置 → 服务与网络 → 运行时目录」指定 llama.cpp 运行时
 ; 用法：ISCC.exe installer-lite.iss
-; 输出：dist\installer\LlamaDesktop-Setup-2.2.0.exe（沿用默认发布名）
+; 输出：dist\installer\LlamaDesktop-Setup-2.2.1.exe（沿用默认发布名）
 
 #define MyAppName "Llama 桌面客户端"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.2.1"
 #define MyAppPublisher "Llama Desktop"
 #define MyAppExeName "LlamaDesktop.exe"
 

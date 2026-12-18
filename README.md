@@ -7,14 +7,14 @@
 
 把 llama.cpp 打包成一个开箱即用的 Windows 桌面客户端：原生侧边导航 + 内嵌的定制版中文 llama.cpp 聊天界面，模型管理、启动参数、环境自检与日志全部集成在界面里。
 
-> 当前版本 **v2.2.0**，运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。支持**轻量版**（自备 llama.cpp 运行时）与**完整版（含运行时）**两种分发；**内置 GGUF 模型下载器**（ModelScope 国内直连 + hf-mirror 镜像，断点续传）；界面支持简体中文 / English 与四档字号。
+> 当前版本 **v2.2.1**，运行时基于 llama.cpp b13171（CUDA 12 + CPU 后端）。支持**轻量版**（自备 llama.cpp 运行时）与**完整版（含运行时）**两种分发；**内置 GGUF 模型下载器**（ModelScope 国内直连 + hf-mirror 镜像，断点续传）；界面支持简体中文 / English 与四档字号。
 
 ## 下载
 
 > **该下哪个？**
 >
-> - **第一次使用 / 电脑里没有 llama.cpp**：下载 **[LlamaDesktop-Setup-2.2.0-with-runtime.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0-with-runtime.exe)**（约 682 MB，内置 CUDA 12 + CPU 运行时，安装即用）
-> - **已有 llama.cpp 环境**：下载 **[LlamaDesktop-Setup-2.2.0.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0.exe)**（约 6 MB，轻量版，需在设置里指定 llama.cpp 目录）
+> - **第一次使用 / 电脑里没有 llama.cpp**：下载 **[LlamaDesktop-Setup-2.2.1-with-runtime.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.1-with-runtime.exe)**（约 682 MB，内置 CUDA 12 + CPU 运行时，安装即用）
+> - **已有 llama.cpp 环境**：下载 **[LlamaDesktop-Setup-2.2.1.exe](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.1.exe)**（约 6 MB，轻量版，需在设置里指定 llama.cpp 目录）
 > - **不想安装**：下载绿色包 [LlamaDesktop-win-x64-with-runtime.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（完整版）或 [LlamaDesktop-win-x64.zip](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（轻量版），解压即用
 >
 > 版本与更新记录见 [Releases](https://github.com/LHYLzQ/llama-desktop/releases)。每个 Release 附带 `SHA256SUMS.txt`，可用来校验附件完整性（见 [FAQ](#常见问题faq)）；程序未签名，首次运行可能触发 SmartScreen。
@@ -50,7 +50,7 @@
 
 | | 轻量版（默认文件名） | 完整版（含运行时） |
 |---|---|---|
-| 安装程序 | [`LlamaDesktop-Setup-2.2.0.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0.exe)（约 6 MB） | [`LlamaDesktop-Setup-2.2.0-with-runtime.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.0-with-runtime.exe)（约 682 MB） |
+| 安装程序 | [`LlamaDesktop-Setup-2.2.1.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.1.exe)（约 6 MB） | [`LlamaDesktop-Setup-2.2.1-with-runtime.exe`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-Setup-2.2.1-with-runtime.exe)（约 682 MB） |
 | 绿色包 | [`LlamaDesktop-win-x64.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64.zip)（约 4 MB，解压约 13 MB） | [`LlamaDesktop-win-x64-with-runtime.zip`](https://github.com/LHYLzQ/llama-desktop/releases/latest/download/LlamaDesktop-win-x64-with-runtime.zip)（约 745 MB，解压约 1.4 GB） |
 | llama.cpp 运行时 | 不内置，需自行指定 | 内置 b13171（CUDA 12 + CPU 后端） |
 | 聊天界面与面板 | 自带 | 自带 |
@@ -172,8 +172,8 @@ dotnet build -c Release -o ../../build
 仓库附带两个 Inno Setup 6/7 脚本，已用 Inno Setup 7 编译通过。安装 Inno Setup 后，在其安装目录执行 `ISCC.exe`（或写完整路径）：
 
 ```bash
-ISCC.exe installer-lite.iss   # 轻量版 → dist\installer\LlamaDesktop-Setup-2.2.0.exe（约 6 MB，默认名）
-ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.2.0-with-runtime.exe（约 682 MB）
+ISCC.exe installer-lite.iss   # 轻量版 → dist\installer\LlamaDesktop-Setup-2.2.1.exe（约 6 MB，默认名）
+ISCC.exe installer.iss        # 完整版（含运行时）→ dist\installer\LlamaDesktop-Setup-2.2.1-with-runtime.exe（约 682 MB）
 ```
 
 均为中文安装向导、按当前用户安装（无需管理员权限），默认安装到 `{autopf}\LlamaDesktop`（可在向导中改成例如 `D:\LlamaDesktop`），创建开始菜单与可选桌面快捷方式并带卸载程序。绿色免安装可直接用 zip。
