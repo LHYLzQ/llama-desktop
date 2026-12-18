@@ -57,7 +57,19 @@ namespace LlamaDesktop
                 if (p > 65000) break;
                 if (IsPortFree(p)) return p;
             }
-            return preferred + 41;
+            // 首选区间都不可用时，让系统分配一个空闲端口（保证返回真正可用的端口）
+            try
+            {
+                var probe = new TcpListener(IPAddress.Loopback, 0);
+                probe.Start();
+                int p = ((IPEndPoint)probe.LocalEndpoint).Port;
+                probe.Stop();
+                return p;
+            }
+            catch
+            {
+                return preferred + 41;
+            }
         }
 
         private static bool IsPortFree(int port)
@@ -106,7 +118,6 @@ namespace LlamaDesktop
             if (cfg.ReasoningBudget >= 0) sb.Append("--reasoning-budget ").Append(cfg.ReasoningBudget).Append(" ");
             if (!cfg.PromptCache) sb.Append("--no-cache-prompt ");
             if (cfg.Verbosity != 3) sb.Append("-lv ").Append(cfg.Verbosity).Append(" ");
-            if (!string.IsNullOrEmpty(cfg.ApiKey)) sb.Append("--api-key \"").Append(cfg.ApiKey.Replace("\"", "")).Append("\" ");
 
             AppendSampling(sb, "--temp", cfg.Temp);
             AppendSampling(sb, "--top-p", cfg.TopP);
@@ -145,7 +156,9 @@ namespace LlamaDesktop
             CurrentModel = model;
             Port = FindFreePort(cfg.Port);
 
-            string logFile = Path.Combine(AppPaths.LogsDir, "server-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".log");
+            string logBase = Path.Combine(AppPaths.LogsDir, "server-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+            string logFile = logBase + ".log";
+            for (int n = 1; File.Exists(logFile) && n < 1000; n++) logFile = logBase + "-" + n + ".log";
             try
             {
                 Directory.CreateDirectory(AppPaths.LogsDir);
@@ -166,6 +179,13 @@ namespace LlamaDesktop
             psi.StandardOutputEncoding = Encoding.UTF8;
             psi.StandardErrorEncoding = Encoding.UTF8;
             try { psi.EnvironmentVariables.Remove("LLAMA_ARG_STATIC_PATH"); } catch { }
+            // API Key 通过环境变量传递，不出现在命令行与进程列表里（llama-server 支持 LLAMA_API_KEY）
+            try
+            {
+                if (!string.IsNullOrEmpty(cfg.ApiKey)) psi.EnvironmentVariables["LLAMA_API_KEY"] = cfg.ApiKey.Trim();
+                else psi.EnvironmentVariables.Remove("LLAMA_API_KEY");
+            }
+            catch { }
 
             onProgress("stage.start");
 

@@ -739,6 +739,8 @@ namespace LlamaDesktop
                         var placeholder = model ?? new ModelInfo { Path = "<no model selected>", Name = "" };
                         int port = _state == "running" ? _actualPort : cfg.Port;
                         string cmdline = ServerManager.BuildArguments(placeholder, cfg, port);
+                        if (!string.IsNullOrEmpty(cfg.ApiKey))
+                            cmdline += L.IsEn ? "   # API Key passed via LLAMA_API_KEY environment variable" : "   # API Key 通过环境变量 LLAMA_API_KEY 传入（不显示在命令行）";
                         var r = new Dictionary<string, object>();
                         r["command"] = "llama-server.exe " + cmdline;
                         r["modelSelected"] = model != null;
